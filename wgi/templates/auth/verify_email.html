@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}{{ t('auth.verify_title') }}{% endblock %}
+{% block content %}
+<div class="container"><div class="card auth-card">
+  <h1 class="h2">{{ t('auth.verify_title') }}</h1>
+  <p class="muted">{{ t('auth.verify_body') }}</p><p class="ltr"><b>{{ email }}</b></p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="code">{{ t('auth.code') }}</label><input id="code" class="otp" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></div>
+    <button class="btn" style="width:100%">{{ t('verify.button') }}</button>
+  </form>
+  <form method="post" class="mt center"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="resend"><button class="btn btn-ghost btn-sm">{{ t('auth.resend') }}</button></form>
+</div></div>
+{% endblock %}

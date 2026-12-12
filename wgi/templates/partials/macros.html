@@ -1,0 +1,20 @@
+{% macro field(name, label, errors, form, type='text', required=true, hint=None, cls='', attrs='', value=None) -%}
+<div class="field {{ cls }}{% if errors.get(name) %} has-err{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="gold" aria-hidden="true">*</span>{% endif %}</label>
+  {% if type == 'textarea' %}<textarea id="f-{{ name }}" name="{{ name }}" {{ 'required' if required }} {{ attrs|safe }}>{{ value if value is not none else form.get(name, '') }}</textarea>
+  {% else %}<input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else form.get(name, '') }}" {{ 'required' if required }} {{ attrs|safe }}>{% endif %}
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+  {% if errors.get(name) %}<div class="err">{{ errors[name] }}</div>{% endif %}
+</div>
+{%- endmacro %}
+{% macro tzselect(name, timezones, selected, auto=True) -%}
+<select name="{{ name }}" id="f-{{ name }}" {% if auto %}data-autotz{% endif %}>{% for z in timezones %}<option value="{{ z }}" {{ 'selected' if z == selected }}>{{ z.replace('_',' ') }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% macro langselect(name, selected) -%}
+<select name="{{ name }}" id="f-{{ name }}">{% for c in ['en','ur','ps','ar'] %}<option value="{{ c }}" {{ 'selected' if c == selected }}>{{ LANGS[c].native }} ({{ LANGS[c].name }})</option>{% endfor %}</select>
+{%- endmacro %}
+{% macro utc(iso, fmt='') -%}{% if iso %}<time data-utc="{{ iso }}" {% if fmt %}data-fmt="{{ fmt }}"{% endif %}>{{ iso|localtime }}</time>{% else %}—{% endif %}{%- endmacro %}
+{% macro post_button(url, label, cls='btn btn-sm', confirm=None, hidden={}) -%}
+<form method="post" action="{{ url }}" class="inline" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% for k, v in hidden.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<button class="{{ cls }}">{{ label }}</button></form>
+{%- endmacro %}
+{% macro empty(text=None) %}<div class="empty">{{ text or t('p.no_items') }}</div>{% endmacro %}

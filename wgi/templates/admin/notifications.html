@@ -1,0 +1,20 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Email & WhatsApp{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Email & WhatsApp Notifications</h1></div>
+<div class="grid g2 mb" style="align-items:start">
+<section class="card"><h3>Integration status</h3>
+<div class="integration">{{ '✅' if email_ok else '⚠️' }} <b>Email (SMTP)</b><span class="spacer"></span><span class="badge {{ 'active' if email_ok else 'not_configured' }}">{{ 'configured' if email_ok else 'not configured' }}</span></div>
+<div class="integration">{{ '✅' if wa_ok else '⚠️' }} <b>WhatsApp Business (Meta Cloud API)</b><span class="spacer"></span><span class="badge {{ 'active' if wa_ok else 'not_configured' }}">{{ 'configured' if wa_ok else 'not configured' }}</span></div>
+<p class="small muted">Credentials are set in the server's environment (.env), never in the admin panel. Messages that could not be sent are listed below with status “not_configured” or “failed” — nothing is reported as sent unless the provider accepted it.</p>
+<form method="post" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="test_email"><input name="to" type="email" placeholder="{{ current_user.email }}"><button class="btn btn-sm btn-outline">Send test email</button></form>
+<form method="post" class="row mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="test_whatsapp"><input name="to" placeholder="{{ setting('admin_notify_whatsapp') }}"><button class="btn btn-sm btn-outline">Send test WhatsApp</button></form></section>
+<section class="card"><h3>Settings</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="settings">
+<label class="check"><input type="checkbox" name="email_enabled" {{ 'checked' if setting('email_enabled','1') == '1' }}> Email notifications enabled</label><label class="check"><input type="checkbox" name="whatsapp_enabled" {{ 'checked' if setting('whatsapp_enabled','1') == '1' }}> WhatsApp notifications enabled</label>
+<div class="field mt"><label>Admin alerts go to email</label><input name="admin_notify_email" value="{{ setting('admin_notify_email') }}"></div><div class="field"><label>Admin alerts go to WhatsApp</label><input name="admin_notify_whatsapp" value="{{ setting('admin_notify_whatsapp') }}"></div><button class="btn">Save</button></form></section></div>
+<h3>Delivery log</h3>
+<form class="filters" method="get"><div class="field"><label>Channel</label><select name="channel"><option value="">All</option><option {{ 'selected' if request.args.get('channel')=='email' }}>email</option><option {{ 'selected' if request.args.get('channel')=='whatsapp' }}>whatsapp</option></select></div><div class="field"><label>Status</label><select name="status"><option value="">All</option>{% for s in ['sent','failed','not_configured'] %}<option {{ 'selected' if request.args.get('status')==s }}>{{ s }}</option>{% endfor %}</select></div></form>
+<div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>Channel</th><th>To</th><th>Subject / message</th><th>Status</th></tr></thead><tbody>
+{% for n in page.items %}<tr><td class="small">{{ n.created_at.replace('T',' ') }}</td><td>{{ n.channel }}</td><td class="ltr small">{{ n.recipient }}</td><td class="small"><b>{{ n.subject or '' }}</b> {{ (n.body or '')|truncate(120) }}{% if n.error %}<div class="muted">{{ n.error|truncate(120) }}</div>{% endif %}</td><td><span class="badge {{ n.status }}">{{ n.status.replace('_',' ') }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% include 'admin/_pager.html' %}
+{% endblock %}

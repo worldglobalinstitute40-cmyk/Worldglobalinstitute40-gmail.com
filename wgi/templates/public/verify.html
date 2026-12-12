@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block title %}{{ t('verify.title') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:720px">
+  <div class="card">
+    <div class="section-head center"><h1>{{ t('verify.title') }}</h1><span class="ornament"></span><p class="muted">{{ t('verify.body') }}</p></div>
+    <form method="get" action="{{ url_for('public.verify') }}" class="row"><label class="sr-only" for="code">Certificate ID</label><input id="code" name="code" placeholder="WGIC-2026-XXXXXXXX" value="{{ code or '' }}" style="flex:1;direction:ltr" required><button class="btn">{{ t('verify.button') }}</button></form>
+    {% if searched %}
+      {% if cert and cert.status == 'issued' %}
+      <div class="verify-result ok"><div class="seal">✓</div><h2>{{ t('verify.valid') }}</h2>
+        <dl class="kv" style="max-width:420px;margin:1rem auto;text-align:start"><dt>Certificate ID</dt><dd class="ltr">{{ cert.cert_code }}</dd><dt>Student</dt><dd>{{ cert.student_name_snapshot }}</dd><dt>Course</dt><dd>{{ cert.course_name_snapshot }}</dd><dt>Issued</dt><dd>{{ cert.issued_at[:10] }}</dd><dt>Issuer</dt><dd>World Global Institute & Quran Academy</dd></dl></div>
+      {% elif cert and cert.status == 'revoked' %}
+      <div class="verify-result bad"><div class="seal">!</div><h2>{{ t('verify.revoked') }}</h2><p class="ltr">{{ cert.cert_code }}</p></div>
+      {% else %}
+      <div class="verify-result bad"><div class="seal">✕</div><h2>{{ t('verify.invalid') }}</h2></div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div></section>
+{% endblock %}

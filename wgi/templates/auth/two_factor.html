@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}{{ t('auth.2fa_title') }}{% endblock %}
+{% block content %}
+<div class="container"><div class="card auth-card">
+  <h1 class="h2">🔐 {{ t('auth.2fa_title') }}</h1>
+  <p class="muted">A 6-digit code was sent to the admin email address. It expires in 5 minutes.</p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="code">{{ t('auth.code') }}</label><input id="code" class="otp" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required autofocus></div>
+    <button class="btn" style="width:100%">{{ t('verify.button') }}</button>
+  </form>
+  <p class="center small mt"><a href="{{ url_for('auth.login') }}">← {{ t('nav.login') }}</a></p>
+</div></div>
+{% endblock %}

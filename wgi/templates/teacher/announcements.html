@@ -1,0 +1,6 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.announcements') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.announcements') }}</h1></div>
+{% for n in notices %}<article class="card mb"><div class="row"><span class="badge">{{ n.category }}</span><span class="spacer"></span><time class="small muted" data-utc="{{ n.created_at }}" data-fmt="date">{{ n.created_at[:10] }}</time></div><h3 class="mt">{{ n.title }}</h3><p class="mb-0" style="white-space:pre-line">{{ n.body }}</p></article>{% else %}<div class="card">{{ empty() }}</div>{% endfor %}
+{% endblock %}

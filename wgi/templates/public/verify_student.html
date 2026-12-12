@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Student ID verification{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:620px"><div class="card">
+  {% if row and row.status == 'active' %}
+    {% set parts = row.full_name.split() %}
+    <div class="verify-result ok"><div class="seal">✓</div><h2>Valid Student ID</h2><p class="ltr"><b>{{ row.student_code }}</b></p>
+    <p>{% for p in parts %}{{ p[0] }}{{ '•' * (p|length - 1) }} {% endfor %}</p><p class="small muted">Enrolled student of World Global Institute & Quran Academy. Personal details are not shown publicly.</p></div>
+  {% else %}
+    <div class="verify-result bad"><div class="seal">✕</div><h2>Not an active student ID</h2><p class="ltr">{{ code }}</p></div>
+  {% endif %}
+</div></div></section>
+{% endblock %}

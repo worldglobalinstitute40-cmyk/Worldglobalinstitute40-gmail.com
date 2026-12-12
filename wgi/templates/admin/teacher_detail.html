@@ -1,0 +1,15 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import post_button with context %}
+{% block title %}{{ u.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ u.teacher_code or 'Application' }}</span><h1>{{ u.full_name }}</h1></div><span class="badge {{ u.status }}">{{ u.status }}</span></div>
+<div class="grid g2" style="align-items:start">
+<section class="card"><div class="row" style="align-items:flex-start">{% if u.photo %}<img src="{{ url_for('media', stored=u.photo) }}" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:8px">{% endif %}
+<dl class="kv small" style="flex:1"><dt>Email</dt><dd class="ltr">{{ u.email }} {% if u.email_verified_at %}<span class="badge verified">verified</span>{% endif %}</dd><dt>WhatsApp</dt><dd class="ltr">{{ u.whatsapp }}</dd><dt>Gender</dt><dd>{{ (u.gender or '')|title }}</dd><dt>Location</dt><dd>{{ u.city }}, {{ u.country }}</dd><dt>Time zone</dt><dd>{{ u.timezone }}</dd>
+<dt>Qualifications</dt><dd>{{ u.qualifications }}</dd><dt>Islamic qualifications</dt><dd>{{ u.islamic_qualifications or '—' }}</dd><dt>Experience</dt><dd>{{ u.experience }}</dd><dt>Can teach</dt><dd>{{ u.courses_can_teach }}</dd><dt>Languages</dt><dd>{{ u.teaching_languages }}</dd>
+<dt>Certificates</dt><dd>{% if u.certificates_file %}<a href="{{ url_for('media', stored=u.certificates_file) }}" target="_blank">Open document</a>{% else %}—{% endif %}</dd></dl></div>
+<div class="row mt">{% if u.status == 'pending' %}{{ post_button(request.path, '✓ Approve & activate portal', 'btn btn-gold', None, {'action':'approve'}) }}
+<form method="post" class="row" data-confirm="Reject this teacher?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reject"><input name="reason" placeholder="Reason"><button class="btn btn-outline btn-sm">Reject</button></form>
+{% elif u.status == 'active' %}{{ post_button(request.path, 'Suspend', 'btn btn-sm btn-danger', 'Suspend this teacher?', {'action':'suspend'}) }}{% elif u.status == 'suspended' %}{{ post_button(request.path, 'Reactivate', 'btn btn-sm', None, {'action':'activate'}) }}{% endif %}</div></section>
+<section class="card"><h3>Assigned classes</h3>{% for c in classes %}<p class="small"><a href="{{ url_for('admin.class_edit', cid=c.id) }}">{{ c.title }}</a> · {{ c.title_en }} <span class="badge {{ c.status }}">{{ c.status }}</span></p>{% else %}<p class="small muted">None. <a href="{{ url_for('admin.class_edit') }}">Schedule a class</a></p>{% endfor %}
+<h3 class="mt">Assigned students</h3>{% for s in students %}<p class="small">{{ s.full_name }} · {{ s.title_en }}</p>{% else %}<p class="small muted">None.</p>{% endfor %}</section></div>
+{% endblock %}

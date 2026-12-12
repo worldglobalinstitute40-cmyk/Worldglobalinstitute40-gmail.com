@@ -1,0 +1,10 @@
+Flask>=3.0,<4
+python-dotenv>=1.0
+Pillow>=10.0
+reportlab>=4.0
+openpyxl>=3.1
+gunicorn>=22.0
+# PostgreSQL driver (production)
+psycopg[binary]>=3.1
+# tests
+pytest>=8.0

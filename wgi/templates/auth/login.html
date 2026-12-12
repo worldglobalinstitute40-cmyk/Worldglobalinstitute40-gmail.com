@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block title %}{{ t('nav.login') }}{% endblock %}
+{% block content %}
+<div class="container"><div class="card auth-card">
+  <div class="center mb">{% with uid='l' %}<div style="width:64px;margin:auto">{% include 'partials/emblem.html' %}</div>{% endwith %}</div>
+  <h1 class="h2 center">{{ t('auth.login_title') }}</h1>
+  <p class="center small muted">{{ t('portal.student') }} · {{ t('portal.teacher') }} · {{ t('portal.admin') }}</p>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="email">{{ t('form.email') }}</label><input id="email" type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="password">{{ t('form.password') }}</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn" style="width:100%">{{ t('nav.login') }}</button>
+  </form>
+  <p class="center mt small"><a href="{{ url_for('auth.forgot') }}">{{ t('auth.forgot') }}</a></p>
+  <hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row" style="justify-content:center"><a class="btn btn-outline btn-sm" href="{{ url_for('auth.register_student') }}">{{ t('nav.admission') }}</a><a class="btn btn-outline btn-sm" href="{{ url_for('auth.register_teacher') }}">{{ t('nav.teach') }}</a></div>
+</div></div>
+{% endblock %}

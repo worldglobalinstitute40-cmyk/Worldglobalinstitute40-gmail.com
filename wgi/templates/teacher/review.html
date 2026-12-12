@@ -1,0 +1,10 @@
+{% extends 'teacher/_layout.html' %}
+{% block title %}Review{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ att.full_name }}</span><h1>{{ att.title }}</h1></div><span>MCQ: <b>{{ att.auto_score }}</b> · pass {{ att.pass_percent }}%</span></div>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% for a in answers %}<div class="question"><p><b>{{ loop.index }}.</b> {{ a.body }} <span class="small muted">({{ a.marks }})</span></p>
+{% if a.qtype == 'mcq' %}<p class="small">Answer: {{ a.options[a.selected_index] if a.selected_index is not none and a.selected_index < a.options|length else '—' }} {% if a.marks_awarded %}<span class="badge passed">correct</span>{% else %}<span class="badge failed">incorrect</span>{% endif %}</p>
+{% else %}<div class="msg" style="white-space:pre-line">{{ a.text_answer or '(no answer)' }}</div><div class="row"><label>Marks <input type="number" name="m_{{ a.question_id }}" min="0" max="{{ a.marks }}" required style="width:90px"></label><input name="c_{{ a.question_id }}" placeholder="Comment for the student" style="flex:1"></div>{% endif %}</div>{% endfor %}
+<button class="btn btn-gold">Publish result</button></form>
+{% endblock %}

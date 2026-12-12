@@ -1,0 +1,13 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Admin users{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin Users & Permissions</h1></div>
+<p class="small muted">The Super Admin ({{ config_email if config_email else '' }}) has full control and cannot be changed here. Additional admins only see the sections you grant.</p>
+{% for u in rows %}<div class="card mb"><div class="row"><b>{{ u.full_name }}</b> <span class="small ltr muted">{{ u.email }}</span><span class="badge {{ u.status }}">{{ u.status }}</span><span class="badge">{{ u.role }}</span></div>
+{% if u.role == 'admin' %}<form method="post" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ u.id }}"><input type="hidden" name="action" value="perms"><div class="checks">{% for p in all_perms %}<label class="check small"><input type="checkbox" name="perms" value="{{ p }}" {{ 'checked' if p in perms.get(u.id, []) }} {{ 'disabled' if p == 'admins' and current_user.role != 'superadmin' }}> {{ p }}</label>{% endfor %}</div><button class="btn btn-sm mt">Save permissions</button></form>
+<form method="post" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ u.id }}"><button class="btn btn-sm btn-outline" name="action" value="{{ 'activate' if u.status == 'suspended' else 'suspend' }}">{{ 'Reactivate' if u.status == 'suspended' else 'Suspend' }}</button></form>{% else %}<p class="small muted mt mb-0">Full access to every section.</p>{% endif %}</div>{% endfor %}
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="create"><h3>+ Add administrator</h3>
+<div class="form-grid"><div class="field"><label>Full name</label><input name="full_name" required></div><div class="field"><label>Email</label><input type="email" name="email" required></div></div>
+<div class="checks">{% for p in all_perms %}<label class="check small"><input type="checkbox" name="perms" value="{{ p }}" {{ 'disabled' if p == 'admins' and current_user.role != 'superadmin' }}> {{ p }}</label>{% endfor %}</div>
+<p class="hint">A password setup code is emailed to them. No password is ever shown or stored in plain text.</p><button class="btn mt">Create admin</button></form>
+{% endblock %}

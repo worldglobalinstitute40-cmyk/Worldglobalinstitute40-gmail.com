@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}{{ t('nav.about') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="section-head"><h1>{{ t('home.intro_title') }}</h1><span class="ornament"></span><p>{{ t('home.intro_body') }}</p><p class="tagline">“{{ t('brand.tagline') }}”</p></div>
+  <div class="grid g2 mb"><div class="card"><h3>🎯 {{ t('mission.title') }}</h3><p class="mb-0">{{ t('mission.body') }}</p></div><div class="card"><h3>🔭 {{ t('vision.title') }}</h3><p class="mb-0">{{ t('vision.body') }}</p></div></div>
+  <div class="ceo card mt">
+    <div class="ceo-photo">{% if setting('ceo_photo_file') %}<img src="{{ url_for('public_media', stored=setting('ceo_photo_file')) }}" alt="{{ setting('ceo_name') }}">{% else %}<span>HU</span>{% endif %}</div>
+    <div><span class="kicker" style="color:var(--gold-600)">{{ setting('ceo_title') }}</span><h2>{{ setting('ceo_name') }}</h2><p>{{ setting('ceo_bio') }}</p><blockquote class="mission">{{ setting('ceo_mission') }}</blockquote></div>
+  </div>
+</div></section>
+{% endblock %}

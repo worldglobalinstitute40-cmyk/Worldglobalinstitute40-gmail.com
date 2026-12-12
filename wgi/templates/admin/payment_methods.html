@@ -1,0 +1,11 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Payment methods{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Payment Methods</h1><p class="small muted mb-0">Shown only inside the authenticated Student Portal — never on the public homepage.</p></div>
+<div class="grid g2">{% for m in rows + [{}] %}<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% if m.id %}<input type="hidden" name="id" value="{{ m.id }}">{% else %}<h3>+ Add method</h3>{% endif %}
+<div class="form-grid"><div class="field"><label>Label</label><input name="label" value="{{ m.label or '' }}" required></div><div class="field"><label>Type</label><select name="kind">{% for k in ['bank','easypaisa','upaisa','jazzcash','other'] %}<option {{ 'selected' if m.kind == k }}>{{ k }}</option>{% endfor %}</select></div>
+<div class="field"><label>Account title</label><input name="account_title" value="{{ m.account_title or '' }}"></div><div class="field"><label>Account / mobile number</label><input name="account_number" value="{{ m.account_number or '' }}"></div>
+<div class="field full"><label>IBAN</label><input name="iban" value="{{ m.iban or '' }}" class="ltr" style="direction:ltr"></div><div class="field full"><label>Instructions</label><input name="instructions" value="{{ m.instructions or '' }}"></div>
+<div class="field"><label>Order</label><input type="number" name="sort_order" value="{{ m.sort_order or 0 }}"></div><div class="field"><label class="check" style="margin-top:2rem"><input type="checkbox" name="enabled" {{ 'checked' if m.enabled or not m.id }}> Enabled</label></div></div>
+<button class="btn btn-sm">Save</button></form>{% endfor %}</div>
+{% endblock %}

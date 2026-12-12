@@ -1,0 +1,29 @@
+<footer class="site"><div class="container">
+  <div class="fgrid">
+    <div>
+      <a class="brand" href="{{ url_for('public.home') }}" style="color:#fff">{% with uid='f' %}{% include 'partials/emblem.html' %}{% endwith %}<span><b style="color:#fff">World Global Institute</b><small>& Quran Academy</small></span></a>
+      <p class="tagline mt">“{{ t('brand.tagline') }}”</p>
+      <p class="small">{{ t('vision.body') }}</p>
+    </div>
+    <div><h4>{{ t('footer.quick') }}</h4><ul>
+      <li><a href="{{ url_for('public.courses') }}">{{ t('nav.courses') }}</a></li>
+      <li><a href="{{ url_for('public.medical_billing') }}">{{ t('nav.medical') }}</a></li>
+      <li><a href="{{ url_for('public.demo') }}">{{ t('nav.demo') }}</a></li>
+      <li><a href="{{ url_for('public.notices') }}">{{ t('nav.notices') }}</a></li>
+      <li><a href="{{ url_for('public.library') }}">{{ t('nav.library') }}</a></li>
+      <li><a href="{{ url_for('public.verify') }}">{{ t('nav.verify') }}</a></li>
+    </ul></div>
+    <div><h4>{{ t('footer.portals') }}</h4><ul>
+      <li><a href="{{ url_for('auth.register_student') }}">{{ t('nav.admission') }}</a></li>
+      <li><a href="{{ url_for('auth.register_teacher') }}">{{ t('nav.teach') }}</a></li>
+      <li><a href="{{ url_for('auth.login') }}">{{ t('portal.student') }}</a></li>
+      <li><a href="{{ url_for('auth.login') }}">{{ t('portal.teacher') }}</a></li>
+      <li><a href="{{ url_for('auth.login') }}">{{ t('portal.admin') }}</a></li>
+    </ul></div>
+    <div><h4>{{ t('nav.contact') }}</h4><ul>
+      <li class="ltr">WhatsApp: <a href="{{ wa_link(contact_whatsapp) }}" rel="noopener">{{ contact_whatsapp }}</a></li>
+      <li class="ltr"><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
+    </ul></div>
+  </div>
+  <div class="bottom"><span>© {{ now_year }} World Global Institute & Quran Academy. {{ t('footer.rights') }}</span><span>CEO & Founder: {{ setting('ceo_name', 'Hafeez Ullah') }}</span></div>
+</div></footer>

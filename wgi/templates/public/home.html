@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="container split">
+    <div>
+      <span class="kicker">{{ t('home.hero_kicker') }}</span>
+      <h1>{{ setting('hero_title_override') if setting('hero_title_override') and lang == 'en' else t('home.hero_title') }}</h1>
+      <p class="lead">{{ setting('hero_sub_override') if setting('hero_sub_override') and lang == 'en' else t('home.hero_sub') }}</p>
+      <div class="actions">
+        <a class="btn btn-gold" href="{{ url_for('public.demo') }}">{{ t('home.cta_demo') }}</a>
+        <a class="btn btn-light" href="{{ url_for('auth.register_student') }}">{{ t('home.cta_apply') }}</a>
+      </div>
+      <div class="chips">
+        <span class="chip">🎓 {{ t('home.why1') }}</span><span class="chip">🌐 {{ t('home.why2') }}</span>
+        <span class="chip">🕰 {{ t('home.why3') }}</span><span class="chip">✅ {{ t('home.why4') }}</span>
+      </div>
+    </div>
+    <div class="hero-emblem" aria-hidden="true">{% with uid='h' %}{% include 'partials/emblem.html' %}{% endwith %}</div>
+  </div>
+</section>
+
+<section class="section alt" id="about">
+  <div class="container split">
+    <div>
+      <div class="section-head"><span class="kicker" style="color:var(--gold-600)">{{ t('nav.about') }}</span><h2>{{ t('home.intro_title') }}</h2><span class="ornament"></span></div>
+      <p>{{ t('home.intro_body') }}</p>
+      <p class="tagline">“{{ t('brand.tagline') }}”</p>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>🕌 {{ t('course.islamic') }}</h3><p class="muted small mb-0">Noorani Qaida · Nazra · Hifz · Tajweed · Translation · Islamic Studies · Arabic</p></div>
+      <div class="card"><h3>💼 {{ t('course.professional') }}</h3><p class="muted small mb-0">{{ t('nav.medical') }}</p></div>
+      <div class="card"><h3>🌍 {{ t('home.why2') }}</h3><p class="muted small mb-0">اردو · پښتو · English · العربية</p></div>
+      <div class="card"><h3>📅 {{ t('home.why3') }}</h3><p class="muted small mb-0">Zoom · Google Meet · WhatsApp · IMO</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center"><h2>{{ t('home.courses_title') }}</h2><span class="ornament"></span></div>
+    <div class="grid g3">{% for c in courses %}{% include 'partials/course_card.html' %}{% endfor %}</div>
+  </div>
+</section>
+
+<section class="section pattern">
+  <div class="container ceo">
+    <div class="ceo-photo">{% if setting('ceo_photo_file') %}<img src="{{ url_for('public_media', stored=setting('ceo_photo_file')) }}" alt="{{ setting('ceo_name') }}">{% else %}<span aria-label="Photo to be added">HU</span>{% endif %}</div>
+    <div>
+      <span class="kicker" style="color:var(--gold-600)">{{ t('home.ceo_title') }}</span>
+      <h2>{{ setting('ceo_name', 'Hafeez Ullah') }} <small class="muted" style="font-size:1rem">— {{ setting('ceo_title', 'CEO & Founder') }}</small></h2>
+      <p>{{ setting('ceo_bio') }}</p>
+      <blockquote class="mission">{{ setting('ceo_mission') }}</blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head center"><h2>{{ t('home.mission') }}</h2><span class="ornament"></span></div>
+    <div class="grid g2">
+      <div class="card"><h3>🎯 {{ t('mission.title') }}</h3><p class="mb-0">{{ t('mission.body') }}</p></div>
+      <div class="card"><h3>🔭 {{ t('vision.title') }}</h3><p class="mb-0">{{ t('vision.body') }}</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split" style="align-items:start">
+    <div class="card" style="background:linear-gradient(160deg,var(--emerald-950),var(--emerald-800));color:#e4f5ee;border-color:var(--gold-600)">
+      <span class="kicker">15 min · Zoom · Meet · WhatsApp · IMO</span>
+      <h2 style="color:#fff">{{ t('demo.title') }}</h2>
+      <p>{{ t('demo.body') }}</p>
+      <a class="btn btn-gold" href="{{ url_for('public.demo') }}">{{ t('home.cta_demo') }}</a>
+    </div>
+    <div>
+      <div class="row"><h2 class="mb-0">{{ t('home.notice_board') }}</h2><span class="spacer"></span><a href="{{ url_for('public.notices') }}">{{ t('home.view_all') }} →</a></div>
+      <span class="ornament"></span>
+      {% for n in notices %}<div class="notice">{% if n.pinned %}📌 {% endif %}<b>{{ n.title }}</b><br><time data-utc="{{ n.created_at }}" data-fmt="date">{{ n.created_at[:10] }}</time><p class="small mb-0">{{ n.body|truncate(160) }}</p></div>
+      {% else %}<p class="muted">{{ t('home.no_notices') }}</p>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head center"><h2>{{ t('home.testimonials') }}</h2><span class="ornament"></span></div>
+    {% if testimonials %}<div class="grid g3">{% for tm in testimonials %}<blockquote class="card testimonial">“{{ tm.body }}”<footer>— {{ tm.name }}{% if tm.country %}, {{ tm.country }}{% endif %}{% if tm.course %} <span class="muted small">· {{ tm.course }}</span>{% endif %}</footer></blockquote>{% endfor %}</div>
+    {% else %}<p class="center muted">{{ t('home.no_testimonials') }}</p>{% endif %}
+  </div>
+</section>
+
+<section class="section pattern" id="contact">
+  <div class="container">
+    <div class="section-head center"><h2>{{ t('contact.title') }}</h2><span class="ornament"></span><p>{{ t('contact.body') }}</p></div>
+    <div class="grid g2" style="max-width:820px;margin:auto">
+      <a class="card contact-card" href="{{ wa_link(contact_whatsapp) }}" rel="noopener" style="text-decoration:none;color:inherit"><span class="ico">💬</span><span><b>WhatsApp</b><br><span class="ltr">{{ contact_whatsapp }}</span></span></a>
+      <a class="card contact-card" href="mailto:{{ contact_email }}" style="text-decoration:none;color:inherit"><span class="ico">✉️</span><span><b>{{ t('form.email') }}</b><br><span class="ltr" style="word-break:break-all">{{ contact_email }}</span></span></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

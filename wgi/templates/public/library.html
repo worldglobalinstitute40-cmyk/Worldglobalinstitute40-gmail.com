@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}{{ t('nav.library') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="section-head"><h1>{{ t('nav.library') }}</h1><span class="ornament"></span><p class="muted">Free resources. Enrolled students find course books, notes and PDFs in their portal.</p></div>
+  {% if items %}<div class="grid g3">{% for i in items %}<div class="card"><span class="badge">{{ i.category }}</span><h3 class="mt">{{ i.title }}</h3><p class="small muted">{{ i.description }}</p>{% if i.file %}<a class="btn btn-sm" href="{{ url_for('public_media', stored=i.file) }}">⬇ {{ t('p.download_pdf') }}</a>{% elif i.external_url %}<a class="btn btn-sm" href="{{ i.external_url }}" rel="noopener" target="_blank">Open ↗</a>{% endif %}</div>{% endfor %}</div>
+  {% else %}<p class="muted">{{ t('p.no_items') }}</p>{% endif %}
+</div></section>
+{% endblock %}

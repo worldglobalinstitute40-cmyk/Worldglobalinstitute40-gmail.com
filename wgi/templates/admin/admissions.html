@@ -1,0 +1,15 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}Admissions{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Student Admissions</h1></div>
+<nav class="tabs">{% for k, l in [('pending','Pending approval'),('unverified','Email not verified'),('rejected','Rejected')] %}<a href="?tab={{ k }}" class="{{ 'on' if tab == k }}">{{ l }}</a>{% endfor %}</nav>
+{% for u in rows %}<article class="card mb"><div class="row" style="align-items:flex-start">
+{% if u.photo %}<img src="{{ url_for('media', stored=u.photo) }}" alt="" style="width:84px;height:100px;object-fit:cover;border-radius:8px;border:2px solid var(--gold-500)">{% endif %}
+<div style="flex:1;min-width:240px"><h3 class="mb-0">{{ u.full_name }}</h3><p class="small muted">Applied {{ u.created_at[:10] }} · {{ u.country }}, {{ u.city }}</p>
+<dl class="kv small"><dt>Email</dt><dd class="ltr">{{ u.email }} {% if u.email_verified_at %}<span class="badge verified">verified</span>{% endif %}</dd><dt>WhatsApp</dt><dd class="ltr">{{ u.whatsapp }}</dd><dt>Course</dt><dd>{{ u.course }}</dd><dt>Education</dt><dd>{{ u.education }}</dd>
+<dt>Language</dt><dd>{{ LANGS[u.language].name }}</dd><dt>Time zone</dt><dd>{{ u.timezone }}</dd>{% if u.date_of_birth %}<dt>DOB</dt><dd>{{ u.date_of_birth }}</dd>{% endif %}{% if u.guardian_name %}<dt>Guardian</dt><dd>{{ u.guardian_name }}</dd>{% endif %}{% if u.notes %}<dt>Notes</dt><dd>{{ u.notes }}</dd>{% endif %}{% if u.rejection_reason %}<dt>Reason</dt><dd>{{ u.rejection_reason }}</dd>{% endif %}</dl></div>
+{% if tab == 'pending' %}<div style="min-width:260px"><form method="post" action="{{ url_for('admin.admission_action', uid=u.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve">
+<div class="field"><label>Enroll in</label><select name="course_id">{% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if c.id == u.requested_course_id }}>{{ c.title_en }}</option>{% endfor %}</select></div><button class="btn btn-gold" style="width:100%">✓ Approve & send welcome email</button></form>
+<form method="post" action="{{ url_for('admin.admission_action', uid=u.id) }}" class="mt" data-confirm="Reject this application?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reject"><input name="reason" placeholder="Reason (sent to applicant)" class="mb" style="margin-bottom:.4rem"><button class="btn btn-outline btn-sm" style="width:100%">Reject</button></form></div>{% endif %}
+</div></article>{% else %}<div class="card">{{ empty('No applications in this list.') }}</div>{% endfor %}
+{% endblock %}

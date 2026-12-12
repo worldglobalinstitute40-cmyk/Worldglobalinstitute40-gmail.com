@@ -1,0 +1,8 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.reviews') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.reviews') }}</h1></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Submitted</th><th>MCQ score</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.title }}</td><td>{{ utc(r.submitted_at) }}</td><td>{{ r.auto_score }}</td><td><a class="btn btn-sm" href="{{ url_for('teacher.review', att_id=r.id) }}">Review</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card">{{ empty('No written answers waiting for review.') }}</div>{% endif %}
+{% endblock %}

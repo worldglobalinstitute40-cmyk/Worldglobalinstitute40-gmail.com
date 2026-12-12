@@ -1,0 +1,15 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import empty, utc with context %}
+{% block title %}{{ t('p.fees') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.fees') }}</h1></div>
+<section class="mb"><h3>{{ t('p.payment_methods') }}</h3><div class="grid g3">{% for m in methods %}<div class="card"><h4>{{ m.label }}</h4><dl class="kv small">
+{% if m.account_title %}<dt>Account title</dt><dd>{{ m.account_title }}</dd>{% endif %}{% if m.iban %}<dt>IBAN</dt><dd class="ltr" style="word-break:break-all">{{ m.iban }}</dd>{% endif %}{% if m.account_number %}<dt>Account</dt><dd class="ltr">{{ m.account_number }}</dd>{% endif %}</dl>
+{% if m.instructions %}<p class="small muted mt mb-0">{{ m.instructions }}</p>{% endif %}</div>{% endfor %}</div>
+<p class="small muted mt">After paying, upload your receipt below. Payments are verified manually by the academy — your status changes to “verified” once checked.</p></section>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Period</th><th>Course</th><th>Amount</th><th>{{ t('p.status') }}</th><th>Method / Ref</th><th>{{ t('p.submit_receipt') }}</th></tr></thead><tbody>
+{% for f in rows %}<tr><td>{{ f.period }}</td><td>{{ f.course or '—' }}</td><td><b>{{ '{:,}'.format(f.amount) }}</b> {{ f.currency }}</td><td><span class="badge {{ f.status }}">{{ f.status }}</span>{% if f.note %}<div class="small muted">{{ f.note }}</div>{% endif %}</td><td class="small">{{ f.method or '—' }}{% if f.reference %}<br>{{ f.reference }}{% endif %}</td>
+<td>{% if f.status in ['due','rejected'] %}<form method="post" enctype="multipart/form-data" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="fee_id" value="{{ f.id }}">
+<select name="method_id" required aria-label="Payment method">{% for m in methods %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}</select><input name="reference" placeholder="Transaction ID" aria-label="Transaction ID"><input type="file" name="receipt" required accept=".pdf,image/*" aria-label="Receipt"><button class="btn btn-sm">Upload</button></form>
+{% elif f.receipt_file %}<a class="small" href="{{ url_for('media', stored=f.receipt_file) }}">View receipt</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty('No fee records yet.') }}</div>{% endif %}
+{% endblock %}

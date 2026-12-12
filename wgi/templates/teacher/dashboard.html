@@ -1,0 +1,17 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('portal.teacher') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="kicker" style="color:var(--gold-600)">{{ t('portal.teacher') }}</span><h1>{{ t('auth.welcome') }}, {{ current_user.full_name.split()[0] }}</h1></div><span class="small muted">Teacher ID: <b class="ltr">{{ g.teacher.teacher_code }}</b></span></div>
+<div class="stat-row mb">
+  <a class="stat" href="{{ url_for('teacher.classes') }}"><b>{{ classes|length }}</b><span>{{ t('p.classes') }}</span></a>
+  <a class="stat" href="{{ url_for('teacher.students') }}"><b>{{ students|length }}</b><span>{{ t('p.students') }}</span></a>
+  <a class="stat {{ 'alert' if ungraded }}" href="{{ url_for('teacher.assignments') }}"><b>{{ ungraded }}</b><span>Submissions to grade</span></a>
+  <a class="stat {{ 'alert' if pending_reviews }}" href="{{ url_for('teacher.reviews') }}"><b>{{ pending_reviews }}</b><span>{{ t('p.reviews') }}</span></a>
+</div>
+<div class="grid g2">
+  <section class="card"><h3>🗓 {{ t('p.classes') }}</h3><p class="small muted">Schedules are set by the administration. {{ t('p.local_time_note') }}</p>
+  {% for c in classes if c.status == 'scheduled' %}<div class="notice"><b>{{ c.title }}</b> · {{ c.course }}<br>{{ utc(c.starts_at) }}{% if c.repeat_weekly %} (weekly){% endif %} · {{ c.n }} students
+  <div class="row mt" style="margin-top:.4rem">{% if c.meeting_link %}<a class="btn btn-sm btn-outline" href="{{ c.meeting_link }}" target="_blank" rel="noopener">{{ t('p.join') }}</a>{% endif %}<a class="btn btn-sm btn-ghost" href="{{ url_for('teacher.attendance', cid=c.id) }}">{{ t('p.attendance') }}</a></div></div>{% else %}{{ empty('No classes assigned yet.') }}{% endfor %}</section>
+  <section class="card"><h3>📣 {{ t('p.announcements') }}</h3>{% for n in notices %}<div class="notice"><b>{{ n.title }}</b><br><span class="small">{{ n.body|truncate(140) }}</span></div>{% else %}{{ empty() }}{% endfor %}</section>
+</div>
+{% endblock %}

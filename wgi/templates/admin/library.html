@@ -1,0 +1,16 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}Library{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Online Library</h1></div>
+<details class="box"><summary>+ Upload material</summary><form method="post" enctype="multipart/form-data" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="upload"><div class="form-grid">
+<div class="field full"><label>Title</label><input name="title" required></div><div class="field"><label>Category</label><select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+<div class="field"><label>Course</label><select name="course_id"><option value="">— Any / general —</option>{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div>
+<div class="field"><label>Who can access</label><select name="access"><option value="enrolled">Students enrolled in the course</option><option value="students">All active students</option><option value="public">Public (website library)</option></select></div>
+<div class="field"><label class="check" style="margin-top:2rem"><input type="checkbox" name="is_published" checked> Publish now</label></div>
+<div class="field full"><label>Description</label><textarea name="description" style="min-height:60px"></textarea></div><div class="field"><label>File</label><input type="file" name="file"></div><div class="field"><label>…or https link</label><input type="url" name="external_url"></div></div><button class="btn">Upload</button></form></details>
+<form class="filters" method="get"><div class="field"><label>Search</label><input type="search" name="q" value="{{ request.args.get('q','') }}"></div><div class="field"><label>Category</label><select name="category"><option value="">All</option>{% for c in categories %}<option {{ 'selected' if request.args.get('category') == c }}>{{ c }}</option>{% endfor %}</select></div><button class="btn btn-sm">Filter</button></form>
+{% if page.items %}<div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Course</th><th>Access</th><th>Uploaded by</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in page.items %}<tr><td>{% if i.file %}<a href="{{ url_for('media', stored=i.file) }}" target="_blank">{{ i.title }}</a>{% elif i.external_url %}<a href="{{ i.external_url }}" target="_blank" rel="noopener">{{ i.title }} ↗</a>{% else %}{{ i.title }}{% endif %}</td><td>{{ i.category }}</td><td>{{ i.course or '—' }}</td><td>{{ i.access }}</td><td>{{ i.uploader }}</td><td><span class="badge {{ 'active' if i.is_published else 'pending' }}">{{ 'published' if i.is_published else 'unpublished' }}</span></td>
+<td><form method="post" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ i.id }}">{% if i.is_published %}<button class="btn btn-sm btn-outline" name="action" value="unpublish">Unpublish</button>{% else %}<button class="btn btn-sm" name="action" value="publish">Publish</button>{% endif %}<button class="btn btn-sm btn-ghost" name="action" value="delete">Remove</button></form></td></tr>{% endfor %}</tbody></table></div>{% include 'admin/_pager.html' %}
+{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

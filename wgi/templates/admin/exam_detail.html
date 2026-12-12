@@ -1,0 +1,16 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ exam.course }} · {{ exam.kind|title }}</span><h1>{{ exam.title }}</h1></div><span class="badge {{ exam.status }}">{{ exam.status }}</span></div>
+<div class="grid g2" style="align-items:start">
+<section>{% set editable = exam.status in ['draft','submitted'] %}{% include 'partials/question_editor.html' %}</section>
+<section class="card"><h3>Schedule & permissions</h3>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve">
+<div class="form-grid"><div class="field"><label>Opens ({{ tz }})</label><input type="datetime-local" name="opens_at" value="{{ opens }}"></div><div class="field"><label>Closes ({{ tz }})</label><input type="datetime-local" name="closes_at" value="{{ closes }}"></div>
+<div class="field"><label>Duration (min)</label><input type="number" name="duration_min" value="{{ exam.duration_min }}"></div><div class="field"><label>Pass mark %</label><input type="number" name="pass_percent" value="{{ exam.pass_percent }}"></div>
+<div class="field"><label>Attempts allowed</label><input type="number" name="max_attempts" value="{{ exam.max_attempts }}" min="1"></div></div>
+<label class="check"><input type="checkbox" name="email_students" checked> Email an exam announcement to enrolled students</label>
+<button class="btn btn-gold mt">{{ 'Update schedule' if exam.status == 'approved' else 'Approve & schedule' }}</button></form>
+<div class="row mt">{% if exam.status in ['submitted','approved'] %}<form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="return"><button class="btn btn-sm btn-outline">Return to teacher (draft)</button></form>{% endif %}
+{% if exam.status == 'approved' %}<form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="close"><button class="btn btn-sm btn-ghost">Close exam</button></form>{% endif %}</div></section></div>
+{% endblock %}

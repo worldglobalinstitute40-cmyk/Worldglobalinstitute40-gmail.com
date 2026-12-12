@@ -1,0 +1,10 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.attendance') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.attendance') }}</h1></div>
+{% if rows %}{% set present = rows|selectattr('status','in',['present','late'])|list|length %}
+<div class="stat-row mb"><div class="stat"><b>{{ (100 * present / rows|length)|round|int }}%</b><span>Overall attendance</span></div><div class="stat"><b>{{ present }}</b><span>Present / late</span></div><div class="stat"><b>{{ rows|length - present }}</b><span>Absent / excused</span></div></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Class</th><th>Course</th><th>{{ t('p.status') }}</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.session_date }}</td><td>{{ r.title }}</td><td>{{ r.course }}</td><td><span class="badge {{ r.status }}">{{ r.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

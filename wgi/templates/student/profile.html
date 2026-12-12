@@ -1,0 +1,20 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import tzselect, langselect with context %}
+{% block title %}{{ t('p.profile') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.profile') }}</h1></div>
+<div class="grid g2">
+<section class="card"><dl class="kv">
+  <dt>{{ t('form.name') }}</dt><dd>{{ current_user.full_name }}</dd><dt>Student ID</dt><dd class="ltr">{{ st.student_code }}</dd>
+  <dt>{{ t('form.email') }}</dt><dd class="ltr">{{ current_user.email }}</dd><dt>{{ t('form.education') }}</dt><dd>{{ st.education }}</dd>
+  <dt>Admitted</dt><dd>{{ (st.admitted_at or '')[:10] }}</dd></dl>
+  <p class="small muted mt">To change your name or email, open a support ticket — these appear on official documents.</p></section>
+<section class="card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="field"><label>{{ t('form.whatsapp') }}</label><input name="whatsapp" value="{{ current_user.whatsapp or '' }}"></div>
+  <div class="form-grid"><div class="field"><label>{{ t('form.country') }}</label><input name="country" value="{{ current_user.country or '' }}"></div><div class="field"><label>{{ t('form.city') }}</label><input name="city" value="{{ current_user.city or '' }}"></div></div>
+  <div class="field"><label for="f-language">{{ t('form.language') }}</label>{{ langselect('language', current_user.language) }}</div>
+  <div class="field"><label for="f-timezone">{{ t('form.timezone') }}</label>{{ tzselect('timezone', timezones, current_user.timezone, auto=False) }}</div>
+  <div class="field"><label>{{ t('form.photo') }}</label><input type="file" name="photo" accept="image/*"></div>
+  <button class="btn">{{ t('form.save') }}</button></form></section>
+<section class="card"><h3>🔑 {{ t('form.password') }}</h3>{% include 'partials/password_form.html' %}</section>
+</div>
+{% endblock %}

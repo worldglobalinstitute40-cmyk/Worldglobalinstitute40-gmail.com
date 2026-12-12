@@ -1,0 +1,9 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.performance') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.performance') }}</h1></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Progress</th><th>Avg exam</th><th>Avg assignment</th><th>Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.course }}</td><td style="min-width:120px"><div class="progress"><i style="width:{{ r.progress }}%"></i></div><span class="small">{{ r.progress }}%</span></td>
+<td>{{ (r.avg|round|int ~ '%') if r.avg is not none else '—' }}</td><td>{{ (r.assign|round|int ~ '%') if r.assign is not none else '—' }}</td><td>{{ (r.attendance ~ '%') if r.attendance is not none else '—' }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

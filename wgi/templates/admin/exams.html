@@ -1,0 +1,13 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty, utc with context %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Examinations</h1><a class="btn btn-sm btn-outline" href="{{ url_for('admin.results') }}">Results →</a></div>
+<p class="small muted">Teachers create quizzes and exams and submit them here. Admin sets the schedule (open/close), attempts and permissions, then approves. Students can only take approved exams within the scheduled window.</p>
+<nav class="tabs">{% for k, l in [('','All'),('submitted','Awaiting approval'),('approved','Approved'),('draft','Draft'),('closed','Closed')] %}<a href="?status={{ k }}" class="{{ 'on' if status == k }}">{{ l }}</a>{% endfor %}</nav>
+<details class="box"><summary>+ Create exam as admin</summary><form method="post" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="field"><label>Course</label><select name="course_id">{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div><div class="field"><label>Type</label><select name="kind"><option value="quiz">Timed quiz</option><option value="mcq">MCQ test</option><option value="written">Written exam</option><option value="final">Final examination</option></select></div>
+<div class="field full"><label>Title</label><input name="title" required></div><div class="field"><label>Duration (min)</label><input type="number" name="duration_min" value="30"></div><div class="field"><label>Pass %</label><input type="number" name="pass_percent" value="50"></div></div><button class="btn">Create</button></form></details>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Exam</th><th>Type</th><th>Course</th><th>Author</th><th>Questions</th><th>Window</th><th>Attempts</th><th>Status</th></tr></thead><tbody>
+{% for e in rows %}<tr><td><a href="{{ url_for('admin.exam_detail', eid=e.id) }}">{{ e.title }}</a></td><td>{{ e.kind|title }}</td><td>{{ e.course }}</td><td>{{ e.author }}</td><td>{{ e.nq }}</td><td class="small">{{ utc(e.opens_at) }}<br>→ {{ utc(e.closes_at) }}</td><td>{{ e.na }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

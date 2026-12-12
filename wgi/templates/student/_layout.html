@@ -1,0 +1,13 @@
+{% extends 'portal.html' %}
+{% block portal_name %}{{ t('portal.student') }}{% endblock %}
+{% block sidebar %}{% set ep = request.endpoint %}
+{% for e, label, icon in [
+  ('student.dashboard','p.overview','🏠'), ('student.profile','p.profile','👤'), ('student.id_card','p.id_card','🪪'),
+  ('student.courses','p.courses','📚'), ('student.timetable','p.timetable','🗓'), ('student.attendance','p.attendance','✅'),
+  ('student.assignments','p.assignments','📝'), ('student.exams','p.exams','🧪'), ('student.results','p.results','📊'),
+  ('student.progress','p.progress','📈'), ('student.library','p.library','📖'), ('student.lessons','p.lessons','🎬'),
+  ('student.fees','p.fees','💳'), ('student.certificates','p.certificates','🎓'), ('student.announcements','p.announcements','📣'),
+  ('student.notifications','p.notifications','🔔'), ('student.support','p.support','🛟')] %}
+<a href="{{ url_for(e) }}" class="{{ 'on' if ep == e or (ep.startswith(e) and e != 'student.dashboard') }}"><span aria-hidden="true">{{ icon }}</span> {{ t(label) }}{% if e == 'student.notifications' and unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}</a>
+{% endfor %}
+{% endblock %}

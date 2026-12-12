@@ -1,0 +1,9 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ a.title }}</h1><span class="small">Due {{ utc(a.due_at) }} · Max {{ a.max_marks }}</span></div>
+{% for s in subs %}<div class="card mb"><div class="row"><b>{{ s.full_name }}</b><span class="small muted">· {{ utc(s.submitted_at) }}</span><span class="spacer"></span>{% if s.marks is not none %}<span class="badge graded">{{ s.marks }}/{{ a.max_marks }}</span>{% endif %}</div>
+<p style="white-space:pre-line" class="mt">{{ s.body or '' }}</p>{% if s.attachment %}<a class="small" href="{{ url_for('media', stored=s.attachment) }}">⬇ Attachment</a>{% endif %}
+<form method="post" class="row mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="submission_id" value="{{ s.id }}"><input type="number" name="marks" min="0" max="{{ a.max_marks }}" value="{{ s.marks if s.marks is not none else '' }}" style="width:90px" required aria-label="Marks"><input name="feedback" placeholder="Feedback" value="{{ s.feedback or '' }}" style="flex:1"><button class="btn btn-sm">Save grade</button></form></div>
+{% else %}<div class="card">{{ empty('No submissions yet.') }}</div>{% endfor %}
+{% endblock %}

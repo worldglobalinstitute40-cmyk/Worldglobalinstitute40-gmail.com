@@ -1,0 +1,13 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.exams') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.exams') }}</h1></div>
+<div class="grid g2">{% for e in rows %}<div class="card"><div class="row"><span class="badge">{{ e.kind }}</span><span class="spacer"></span><span class="small muted">{{ e.course }}</span></div>
+<h3 class="mt">{{ e.title }}</h3><dl class="kv small"><dt>Opens</dt><dd>{{ utc(e.opens_at) }}</dd><dt>Closes</dt><dd>{{ utc(e.closes_at) }}</dd><dt>Duration</dt><dd>{{ e.duration_min }} min</dd><dt>Pass mark</dt><dd>{{ e.pass_percent }}%</dd><dt>Attempts</dt><dd>{{ e.attempts|rejectattr('status','eq','in_progress')|list|length }} / {{ e.max_attempts }}</dd></dl>
+{% if e.instructions %}<p class="small mt">{{ e.instructions }}</p>{% endif %}
+{% set ip = e.attempts|selectattr('status','eq','in_progress')|list %}
+{% if ip %}<a class="btn btn-gold mt" href="{{ url_for('student.exam_take', att_id=ip[0].id) }}">Continue</a>
+{% elif e.open %}<form method="post" action="{{ url_for('student.exam_start', eid=e.id) }}" class="mt" data-confirm="The timer starts now. Ready?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-gold">Start</button></form>
+{% else %}<p class="small muted mt">{{ e.why }}</p>{% endif %}</div>
+{% else %}<div class="card">{{ empty() }}</div>{% endfor %}</div>
+{% endblock %}

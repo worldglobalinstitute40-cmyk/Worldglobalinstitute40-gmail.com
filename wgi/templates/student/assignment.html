@@ -1,0 +1,11 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import utc with context %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ a.course }}</span><h1>{{ a.title }}</h1></div><div class="small">Due: {{ utc(a.due_at) }} · Max {{ a.max_marks }}</div></div>
+<div class="grid g2"><section class="card"><h3>Instructions</h3><p style="white-space:pre-line">{{ a.instructions or '—' }}</p>{% if a.attachment %}<a class="btn btn-sm btn-outline" href="{{ url_for('media', stored=a.attachment) }}">⬇ Attachment</a>{% endif %}</section>
+<section class="card">{% if sub and sub.marks is not none %}<h3>Result: {{ sub.marks }} / {{ a.max_marks }}</h3><p style="white-space:pre-line">{{ sub.feedback or '' }}</p>
+{% else %}<h3>{{ 'Update your submission' if sub else 'Your answer' }}</h3>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="field"><textarea name="body" maxlength="20000">{{ sub.body if sub else '' }}</textarea></div>
+<div class="field"><label>Attach file (optional)</label><input type="file" name="attachment"></div><button class="btn">{{ t('form.submit') }}</button></form>{% endif %}
+{% if sub %}<p class="small muted mt">Submitted {{ utc(sub.submitted_at) }}{% if sub.attachment %} · <a href="{{ url_for('media', stored=sub.attachment) }}">your file</a>{% endif %}</p>{% endif %}</section></div>
+{% endblock %}

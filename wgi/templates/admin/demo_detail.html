@@ -1,0 +1,15 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Demo booking{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">Free 15-minute demo</span><h1>{{ d.name }}</h1></div><span class="badge {{ d.status }}">{{ d.status }}</span></div>
+<div class="grid g2" style="align-items:start">
+<section class="card"><dl class="kv"><dt>Email</dt><dd class="ltr">{{ d.email }}</dd><dt>WhatsApp</dt><dd class="ltr">{{ d.whatsapp or '—' }}</dd><dt>Country</dt><dd>{{ d.country or '—' }}</dd><dt>Course</dt><dd>{{ d.course or '—' }}</dd><dt>Platform</dt><dd>{{ platforms[d.platform] }}</dd>
+<dt>Requested</dt><dd>{{ requested_local }} <span class="small muted">(your time)</span></dd><dt>Their time zone</dt><dd>{{ d.timezone }}</dd><dt>Message</dt><dd>{{ d.message or '—' }}</dd>{% if d.meeting_link %}<dt>Link</dt><dd>{{ d.meeting_link }}</dd>{% endif %}</dl></section>
+<section class="card"><h3>Confirm after checking teacher availability</h3>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="confirm">
+<div class="field"><label>Teacher</label><select name="teacher_id" required><option value="">— Choose an available teacher —</option>{% for t_ in teachers %}<option value="{{ t_.id }}" {{ 'selected' if d.teacher_id == t_.id }}>{{ t_.full_name }}</option>{% endfor %}</select></div>
+<div class="field"><label>Confirmed time (your time zone: {{ tz }})</label><input type="datetime-local" name="confirmed_at" value="{{ requested_input }}" required></div>
+<div class="field"><label>Meeting link / contact</label><input name="meeting_link" value="{{ d.meeting_link or '' }}"></div><div class="field"><label>Internal note</label><input name="admin_note" value="{{ d.admin_note or '' }}"></div>
+<button class="btn btn-gold">Confirm & notify by email + WhatsApp</button></form>
+<div class="row mt">{% for a, l in [('declined','Decline'),('completed','Mark completed')] %}<form method="post" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ a }}"><button class="btn btn-sm btn-outline">{{ l }}</button></form>{% endfor %}</div></section></div>
+{% endblock %}

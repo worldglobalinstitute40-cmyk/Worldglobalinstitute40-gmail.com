@@ -1,0 +1,12 @@
+{% extends 'student/_layout.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ exam.kind|title }}</span><h1>{{ exam.title }}</h1></div><span class="timer" data-seconds="{{ secs_left }}" data-form="exam-form">⏱ <b>--:--</b></span></div>
+{% if exam.instructions %}<div class="flash info">{{ exam.instructions }}</div>{% endif %}
+<form method="post" id="exam-form"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% for q in qs %}<fieldset class="question"><legend class="sr-only">Question {{ loop.index }}</legend><p><b>{{ loop.index }}.</b> {{ q.body }} <span class="small muted">({{ q.marks }} mark{{ 's' if q.marks != 1 }})</span></p>
+{% if q.qtype == 'mcq' %}<div class="opts">{% for o in q.options %}<label><input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}"> {{ o }}</label>{% endfor %}</div>
+{% else %}<textarea name="q_{{ q.id }}" aria-label="Answer {{ loop.index }}" maxlength="10000"></textarea>{% endif %}</fieldset>{% endfor %}
+<button class="btn btn-gold" data-confirm>Submit answers</button>
+</form>
+{% endblock %}

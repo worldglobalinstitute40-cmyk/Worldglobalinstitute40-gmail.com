@@ -1,0 +1,16 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}System settings{% endblock %}
+{% block content %}
+<div class="page-head"><h1>System Settings</h1></div>
+<div class="grid g2" style="align-items:start">
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><h3>Security & documents</h3>
+<label class="check"><input type="checkbox" name="admin_2fa_required" {{ 'checked' if setting('admin_2fa_required','1') == '1' }} {{ 'disabled' if current_user.role != 'superadmin' }}> Require email OTP after password for all admin logins (recommended)</label>
+<div class="field mt"><label>Student ID card validity (years)</label><input type="number" name="id_card_validity_years" min="1" max="10" value="{{ setting('id_card_validity_years','1') }}"></div><button class="btn">Save</button></form>
+<section class="card"><h3>Integrations needing credentials</h3>
+<div class="integration">{{ '✅' if email_ok else '⚠️' }} Transactional email (SMTP): <code>SMTP_HOST</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code>, <code>MAIL_FROM</code></div>
+<div class="integration">{{ '✅' if wa_ok else '⚠️' }} WhatsApp Cloud API: <code>WHATSAPP_TOKEN</code>, <code>WHATSAPP_PHONE_NUMBER_ID</code>, approved template</div>
+<div class="integration">ℹ️ Payments: manual receipt verification (no gateway API connected)</div>
+<div class="integration">{{ '✅' if cfg.DATABASE_URL.startswith('postgres') else 'ℹ️' }} Database: {{ 'PostgreSQL' if cfg.DATABASE_URL.startswith('postgres') else 'SQLite (development)' }}</div>
+<div class="integration">{{ '✅' if cfg.SESSION_COOKIE_SECURE else '⚠️' }} HTTPS-only session cookies</div>
+<p class="small muted">Site URL used in emails and QR codes: <code>{{ cfg.SITE_URL }}</code></p></section></div>
+{% endblock %}

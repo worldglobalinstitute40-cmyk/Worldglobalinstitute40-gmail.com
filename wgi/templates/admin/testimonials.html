@@ -1,0 +1,12 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}Testimonials{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Student Testimonials</h1></div>
+<div class="flash warning">Only add genuine testimonials that the student has given permission to publish. Do not write or edit testimonials on a student's behalf.</div>
+<form method="post" class="card mb"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add"><div class="form-grid">
+<div class="field"><label>Student name (as they agreed to be shown)</label><input name="name" required></div><div class="field"><label>Country</label><input name="country"></div><div class="field full"><label>Course</label><input name="course"></div>
+<div class="field full"><label>Testimonial (their words)</label><textarea name="body" required maxlength="1500"></textarea></div>
+<label class="check full"><input type="checkbox" name="consent_confirmed" required> I confirm this is a real testimonial and the student agreed to publication</label><label class="check"><input type="checkbox" name="is_published" checked> Publish on homepage</label></div><button class="btn mt">Add</button></form>
+{% for r in rows %}<div class="card mb"><div class="row"><b>{{ r.name }}</b><span class="small muted">{{ r.country }} · {{ r.course }}</span><span class="spacer"></span><span class="badge {{ 'active' if r.is_published else 'draft' }}">{{ 'published' if r.is_published else 'hidden' }}</span>
+<form method="post" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-sm btn-outline" name="action" value="toggle">{{ 'Hide' if r.is_published else 'Publish' }}</button><button class="btn btn-sm btn-ghost" name="action" value="delete">Delete</button></form></div><p class="mt mb-0">“{{ r.body }}”</p></div>{% else %}<div class="card">{{ empty('No testimonials yet.') }}</div>{% endfor %}
+{% endblock %}

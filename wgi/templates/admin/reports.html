@@ -1,0 +1,14 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1></div>
+<div class="stat-row mb"><div class="stat"><b>{{ (100 * (attendance.p or 0) / attendance.n)|round|int ~ '%' if attendance.n else '—' }}</b><span>Overall attendance ({{ attendance.n }} marks)</span></div>
+<div class="stat"><b>{{ exams.n }}</b><span>Graded exam attempts</span></div><div class="stat"><b>{{ (exams.avg|round|int ~ '%') if exams.avg else '—' }}</b><span>Average score</span></div><div class="stat"><b>{{ ((100 * (exams.passed or 0) / exams.n)|round|int ~ '%') if exams.n else '—' }}</b><span>Pass rate</span></div>
+{% for d in demos %}<div class="stat"><b>{{ d.n }}</b><span>Demos {{ d.status }}</span></div>{% endfor %}</div>
+<div class="grid g2" style="align-items:start">
+{% for title, kind, heads, rows, keys in [('Enrollment by course','courses',['Course','Enrolled','Completed'],by_course,['course','enrolled','completed']), ('Students by country','countries',['Country','Students'],by_country,['country','n']), ('Fees by month','fees',['Month','Currency','Collected','Outstanding'],fees_by_month,['period','currency','collected','outstanding'])] %}
+<section class="card"><div class="row"><h3 class="mb-0">{{ title }}</h3><span class="spacer"></span><a class="btn btn-sm btn-ghost" href="?export=xlsx&kind={{ kind }}">Excel</a><a class="btn btn-sm btn-ghost" href="?export=pdf&kind={{ kind }}">PDF</a></div>
+<div class="table-wrap mt" style="box-shadow:none"><table><thead><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr>{% for k in keys %}<td>{{ r[k] if r[k] is not none else 0 }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ heads|length }}" class="muted">No data yet.</td></tr>{% endfor %}</tbody></table></div></section>{% endfor %}
+</div>
+<p class="small muted mt">Detailed exports: <a href="{{ url_for('admin.students') }}">students</a> · <a href="{{ url_for('admin.teachers') }}">teachers</a> · <a href="{{ url_for('admin.results') }}">results</a> · <a href="{{ url_for('admin.fees') }}">fees</a> · <a href="{{ url_for('admin.logs') }}">activity</a> (each list has Excel and PDF buttons).</p>
+{% endblock %}

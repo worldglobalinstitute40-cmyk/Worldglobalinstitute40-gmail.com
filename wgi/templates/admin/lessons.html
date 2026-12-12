@@ -1,0 +1,11 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}Recorded lessons{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Recorded Lessons</h1><p class="small muted mb-0">Paste a YouTube (unlisted is fine) or Vimeo link. Only students enrolled in the course can see it in their portal.</p></div>
+<form method="post" class="card mb"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add"><div class="form-grid">
+<div class="field"><label>Course</label><select name="course_id">{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div><div class="field"><label>Title</label><input name="title" required></div>
+<div class="field"><label>Video link</label><input type="url" name="video_url" required placeholder="https://youtu.be/…"></div><div class="field"><label>Order</label><input type="number" name="sort_order" value="0"></div>
+<div class="field full"><label>Description</label><input name="description"></div></div><button class="btn">+ Add lesson</button></form>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Course</th><th>#</th><th>Title</th><th>Link</th><th>Status</th><th></th></tr></thead><tbody>{% for l in rows %}<tr><td>{{ l.course }}</td><td>{{ l.sort_order }}</td><td>{{ l.title }}</td><td class="small"><a href="{{ l.video_url }}" target="_blank" rel="noopener">{{ l.video_url|truncate(40) }}</a></td><td><span class="badge {{ 'active' if l.is_published else 'draft' }}">{{ 'visible' if l.is_published else 'hidden' }}</span></td>
+<td><form method="post" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ l.id }}"><button class="btn btn-sm btn-outline" name="action" value="toggle">{{ 'Hide' if l.is_published else 'Show' }}</button><button class="btn btn-sm btn-ghost" name="action" value="delete">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

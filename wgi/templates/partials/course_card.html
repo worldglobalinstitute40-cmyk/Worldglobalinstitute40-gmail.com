@@ -1,0 +1,8 @@
+<article class="card course-card {{ 'pro' if c.category == 'professional' }}">
+  {% if c.category == 'professional' %}<span class="ribbon">Professional</span>{% endif %}
+  <div class="icon" aria-hidden="true">{{ c.icon or '📘' }}</div>
+  <h3>{{ L(c, 'title') }}</h3>
+  <p class="{{ '' if c.category == 'professional' else 'muted' }} small">{{ L(c, 'summary') }}</p>
+  <p class="small mb-0">{% if c.duration %}⏱ {{ c.duration }}{% endif %}{% if c.level %} · {{ c.level }}{% endif %}</p>
+  <a class="more" href="{{ url_for('public.medical_billing') if c.slug == 'us-medical-billing' else url_for('public.course_detail', slug=c.slug) }}">{{ t('course.details') }} →</a>
+</article>

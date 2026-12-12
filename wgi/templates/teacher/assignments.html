@@ -1,0 +1,15 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.assignments') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.assignments') }}</h1></div>
+<details class="box" {{ 'open' if not rows }}><summary>+ New assignment</summary>
+<form method="post" enctype="multipart/form-data" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="field"><label>Course</label><select name="course_id" required>{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div>
+<div class="field"><label>Title</label><input name="title" required maxlength="200"></div>
+<div class="field full"><label>Instructions</label><textarea name="instructions"></textarea></div>
+<div class="field"><label>Due (your time)</label><input type="datetime-local" name="due_at"></div><div class="field"><label>Max marks</label><input type="number" name="max_marks" value="10" min="1"></div>
+<div class="field full"><label>Attachment (optional)</label><input type="file" name="attachment"></div></div><button class="btn">Create</button></form></details>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Title</th><th>Course</th><th>Due</th><th>Submissions</th><th>To grade</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{{ url_for('teacher.assignment', aid=r.id) }}">{{ r.title }}</a></td><td>{{ r.course }}</td><td>{{ utc(r.due_at) }}</td><td>{{ r.subs }}</td><td>{% if r.ungraded %}<span class="badge pending">{{ r.ungraded }}</span>{% else %}0{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% elif not courses %}<div class="card">{{ empty('You can create assignments once you are assigned to a class or students.') }}</div>{% endif %}
+{% endblock %}

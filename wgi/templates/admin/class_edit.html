@@ -1,0 +1,22 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Class schedule{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ cl.title if cl else 'Schedule a class' }}</h1></div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<div class="form-grid">
+<div class="field full"><label>Class title</label><input name="title" value="{{ cl.title if cl else '' }}" placeholder="e.g. Tajweed — Group A" maxlength="200"></div>
+<div class="field"><label>Course</label><select name="course_id" data-course-filter required>{% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if cl and cl.course_id == c.id }}>{{ c.title_en }}</option>{% endfor %}</select></div>
+<div class="field"><label>Teacher</label><select name="teacher_id"><option value="">— Unassigned —</option>{% for t_ in teachers %}<option value="{{ t_.id }}" {{ 'selected' if cl and cl.teacher_id == t_.id }}>{{ t_.full_name }}</option>{% endfor %}</select></div>
+<div class="field"><label>Start (your time zone: {{ tz }})</label><input type="datetime-local" name="starts_at" value="{{ starts_local }}" required></div>
+<div class="field"><label>Duration (minutes)</label><input type="number" name="duration_min" value="{{ cl.duration_min if cl else 30 }}" min="5" max="300"></div>
+<div class="field"><label>Platform</label><select name="platform">{% for k, v in platforms.items() %}<option value="{{ k }}" {{ 'selected' if cl and cl.platform == k }}>{{ v }}</option>{% endfor %}</select></div>
+<div class="field"><label>Meeting link / contact</label><input name="meeting_link" value="{{ cl.meeting_link if cl else '' }}" placeholder="https://zoom.us/j/… or WhatsApp/IMO number"></div>
+<div class="field"><label>Status</label><select name="status">{% for s in ['scheduled','cancelled','completed'] %}<option {{ 'selected' if cl and cl.status == s }}>{{ s }}</option>{% endfor %}</select></div>
+<div class="field"><label class="check" style="margin-top:2rem"><input type="checkbox" name="repeat_weekly" {{ 'checked' if cl and cl.repeat_weekly }}> Repeats every week</label></div>
+<div class="field full"><label>Notes</label><textarea name="notes" style="min-height:60px">{{ cl.notes if cl else '' }}</textarea></div>
+</div>
+<h3>Students</h3><p class="small muted">Students enrolled in the selected course are shown in full; others are dimmed.</p>
+<div class="checks" style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:.8rem">{% for s in students %}<label class="check" data-courses="{{ (enrolled.get(s.id) or [])|join(',') }}"><input type="checkbox" name="students" value="{{ s.id }}" {{ 'checked' if s.id in selected }}> {{ s.full_name }} <span class="small muted ltr">{{ s.student_code }} · {{ s.timezone }}</span></label>{% else %}<p class="small muted">No active students yet.</p>{% endfor %}</div>
+<label class="check mt"><input type="checkbox" name="email_participants" checked> Email the teacher and students about this change</label>
+<div class="row mt"><button class="btn btn-gold">Save class</button><a class="btn btn-ghost" href="{{ url_for('admin.classes') }}">Cancel</a></div></form>
+{% endblock %}

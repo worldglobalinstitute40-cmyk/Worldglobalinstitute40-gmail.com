@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% from 'partials/macros.html' import field, tzselect, langselect with context %}
+{% block title %}{{ t('teach.title') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><div class="card form-card">
+  <div class="section-head"><h1>{{ t('teach.title') }}</h1><span class="ornament"></span><p class="muted">{{ t('teach.body') }}</p></div>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-grid">
+      {{ field('full_name', t('form.name'), errors, form, cls='full', attrs='autocomplete="name" maxlength="120"') }}
+      {{ field('email', t('form.email'), errors, form, 'email', attrs='autocomplete="email"') }}
+      {{ field('whatsapp', t('form.whatsapp'), errors, form, 'tel', hint='Include country code', attrs='autocomplete="tel"') }}
+      {{ field('country', t('form.country'), errors, form) }}
+      {{ field('city', t('form.city'), errors, form) }}
+      <div class="field {{ 'has-err' if errors.gender }}"><label for="f-gender">{{ t('form.gender') }} <span class="gold">*</span></label><select name="gender" id="f-gender" required><option value="">—</option><option value="male" {{ 'selected' if form.get('gender')=='male' }}>{{ t('form.male') }}</option><option value="female" {{ 'selected' if form.get('gender')=='female' }}>{{ t('form.female') }}</option></select>{% if errors.gender %}<div class="err">{{ errors.gender }}</div>{% endif %}</div>
+      <div class="field"><label for="f-language">{{ t('form.language') }}</label>{{ langselect('language', form.get('language', lang)) }}</div>
+      <div class="field full"><label for="f-timezone">{{ t('form.timezone') }}</label>{{ tzselect('timezone', timezones, form.get('timezone', 'Asia/Karachi'), auto=not form.get('timezone')) }}</div>
+      {{ field('qualifications', t('form.qualifications'), errors, form, 'textarea', cls='full', attrs='maxlength="1000" style="min-height:70px"') }}
+      {{ field('islamic_qualifications', t('form.islamic_q'), errors, form, 'textarea', required=false, cls='full', hint='e.g. Hafiz, Qari, Tajweed sanad, Dars-e-Nizami / Wifaq level', attrs='maxlength="1000" style="min-height:70px"') }}
+      {{ field('experience', t('form.experience'), errors, form, 'textarea', cls='full', attrs='maxlength="1000" style="min-height:70px"') }}
+      <div class="field full {{ 'has-err' if errors.courses }}"><label>{{ t('form.can_teach') }} <span class="gold">*</span></label><div class="checks">{% for c in courses %}<label class="check"><input type="checkbox" name="courses" value="{{ c.id }}" {{ 'checked' if c.id|string in form.getlist('courses') }}> {{ L(c, 'title') }}</label>{% endfor %}</div>{% if errors.courses %}<div class="err">{{ errors.courses }}</div>{% endif %}</div>
+      <div class="field full {{ 'has-err' if errors.teaching_languages }}"><label>{{ t('form.teach_langs') }} <span class="gold">*</span></label><div class="checks">{% for l in teach_langs %}<label class="check"><input type="checkbox" name="teaching_languages" value="{{ l }}" {{ 'checked' if l in form.getlist('teaching_languages') }}> {{ l }}</label>{% endfor %}</div>{% if errors.teaching_languages %}<div class="err">{{ errors.teaching_languages }}</div>{% endif %}</div>
+      <div class="field {{ 'has-err' if errors.photo }}"><label for="f-photo">{{ t('form.photo') }} <span class="gold">*</span></label><input type="file" id="f-photo" name="photo" accept="image/jpeg,image/png,image/webp" required>{% if errors.photo %}<div class="err">{{ errors.photo }}</div>{% endif %}</div>
+      <div class="field"><label for="f-cert">{{ t('form.certificates') }}</label><input type="file" id="f-cert" name="certificates" accept=".pdf,image/*"><div class="hint">One PDF combining your certificates is easiest. Max 10 MB.</div></div>
+      {{ field('password', t('form.password'), errors, form, 'password', hint=t('form.password_hint'), attrs='autocomplete="new-password"', value='') }}
+      {{ field('password2', t('form.password2'), errors, form, 'password', attrs='autocomplete="new-password"', value='') }}
+      <div class="field full {{ 'has-err' if errors.consent }}"><label class="check"><input type="checkbox" name="consent" value="1" required {{ 'checked' if form.get('consent') }}> {{ t('form.consent') }}</label></div>
+    </div>
+    <button class="btn btn-gold">{{ t('form.submit') }}</button>
+  </form>
+</div></div></section>
+{% endblock %}

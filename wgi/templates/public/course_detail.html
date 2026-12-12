@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block title %}{{ L(c, 'title') }}{% endblock %}
+{% block content %}
+<section class="hero"><div class="container">
+  <span class="kicker">{{ t('nav.courses') }}</span>
+  <h1>{{ c.icon }} {{ L(c, 'title') }}</h1>
+  <p class="lead">{{ L(c, 'summary') }}</p>
+  <div class="actions"><a class="btn btn-gold" href="{{ url_for('auth.register_student', course=c.id) }}">{{ t('course.enroll') }}</a><a class="btn btn-light" href="{{ url_for('public.demo') }}">{{ t('home.cta_demo') }}</a></div>
+</div></section>
+<section class="section"><div class="container split" style="align-items:start">
+  <div>{% if L(c, 'desc') %}{% for para in L(c, 'desc').split(' · ') %}<p>{{ para }}</p>{% endfor %}{% else %}<p>{{ L(c, 'summary') }}</p>{% endif %}</div>
+  <div class="card"><dl class="kv">
+    <dt>{{ t('course.duration') }}</dt><dd>{{ c.duration or '—' }}</dd>
+    <dt>{{ t('course.level') }}</dt><dd>{{ c.level or '—' }}</dd>
+    <dt>{{ t('form.platform') }}</dt><dd>Zoom · Google Meet · WhatsApp · IMO</dd>
+    <dt>{{ t('course.fee') }}</dt><dd>{% if c.fee_public and c.fee_amount %}<b>{{ '{:,}'.format(c.fee_amount) }} {{ c.fee_currency }}</b> / month{% else %}{{ t('course.fee_hidden') }}{% endif %}</dd>
+  </dl></div>
+</div></section>
+{% endblock %}

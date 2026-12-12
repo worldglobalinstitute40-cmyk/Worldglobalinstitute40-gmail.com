@@ -1,0 +1,17 @@
+{% extends 'portal.html' %}
+{% block portal_name %}{{ 'Super Admin' if current_user.role == 'superadmin' else 'Administrator' }}{% endblock %}
+{% block sidebar %}{% set ep = request.endpoint %}
+{% set groups = [
+  ('', [('admin.dashboard','Dashboard','🏠', None)]),
+  ('People', [('admin.admissions','Admissions','📥','admissions'), ('admin.students','Students','🎒','students'), ('admin.teachers','Teachers','🧑‍🏫','teachers'), ('admin.id_cards','Student ID Cards','🪪','students')]),
+  ('Academics', [('admin.courses','Courses','📚','courses'), ('admin.classes','Class Schedules','🗓','classes'), ('admin.demos','Demo Bookings','🎯','demos'), ('admin.library','Library','📖','library'), ('admin.lessons','Recorded Lessons','🎬','library'), ('admin.assignments','Assignments','📝','exams'), ('admin.exams','Examinations','🧪','exams'), ('admin.results','Results','📊','exams'), ('admin.certificates','Certificates','🎓','certificates')]),
+  ('Finance', [('admin.fees','Fees & Payments','💳','fees'), ('admin.payment_methods','Payment Methods','🏦','fees')]),
+  ('Communication', [('admin.notices','Notices','📣','notices'), ('admin.tickets','Complaints & Support','🛟','support'), ('admin.notifications','Email & WhatsApp','✉️','notifications'), ('admin.testimonials','Testimonials','💬','content')]),
+  ('System', [('admin.reports','Reports','📈','reports'), ('admin.content','Website Content','🖼','content'), ('admin.languages','Languages','🌐','settings'), ('admin.admins','Admin Users','🛡','admins'), ('admin.logs','Activity Logs','📜','logs'), ('admin.backup','Backups','💾','backup'), ('admin.settings','System Settings','⚙️','settings'), ('admin.profile','My Profile','👤', None)])] %}
+{% for grp, items in groups %}
+  {% if grp %}<div class="grp">{{ grp }}</div>{% endif %}
+  {% for e, label, icon, perm in items %}{% if not perm or has_perm(perm) %}
+  <a href="{{ url_for(e) }}" class="{{ 'on' if ep == e or (ep.startswith(e.rstrip('s')) and e != 'admin.dashboard') }}"><span aria-hidden="true">{{ icon }}</span> {{ label }}</a>
+  {% endif %}{% endfor %}
+{% endfor %}
+{% endblock %}

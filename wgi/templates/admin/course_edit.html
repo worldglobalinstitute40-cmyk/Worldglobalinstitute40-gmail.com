@@ -1,0 +1,20 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Course{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ c.title_en or 'New course' }}</h1></div>
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="save">
+<div class="form-grid">
+<div class="field"><label>URL slug</label><input name="slug" value="{{ c.slug or '' }}" placeholder="auto from English title"></div>
+<div class="field"><label>Category</label><select name="category">{% for k in ['quran','islamic','arabic','professional','other'] %}<option {{ 'selected' if c.category == k }}>{{ k }}</option>{% endfor %}</select></div>
+<div class="field"><label>Icon (emoji)</label><input name="icon" value="{{ c.icon or '' }}" maxlength="4"></div><div class="field"><label>Display order</label><input type="number" name="sort_order" value="{{ c.sort_order or 0 }}"></div>
+<div class="field"><label>Duration</label><input name="duration" value="{{ c.duration or '' }}"></div><div class="field"><label>Level</label><input name="level" value="{{ c.level or '' }}"></div>
+<div class="field"><label>Monthly fee (admin only)</label><input type="number" name="fee_amount" value="{{ c.fee_amount or '' }}" min="0"></div><div class="field"><label>Currency</label><input name="fee_currency" value="{{ c.fee_currency or 'PKR' }}" maxlength="5"></div>
+<div class="field full"><label class="check"><input type="checkbox" name="fee_public" {{ 'checked' if c.fee_public }}> Show fee publicly on the course page (off by default)</label><label class="check"><input type="checkbox" name="is_published" {{ 'checked' if c.is_published }}> Published on the website</label></div>
+</div>
+{% for code, name in [('en','English'),('ur','Urdu'),('ps','Pashto'),('ar','Arabic')] %}<details class="box" {{ 'open' if code == 'en' }}><summary>{{ name }} content</summary><div class="mt" {% if code != 'en' %}dir="rtl"{% endif %}>
+<div class="field"><label>Title{{ ' *' if code == 'en' }}</label><input name="title_{{ code }}" value="{{ c['title_' ~ code] or '' }}" {{ 'required' if code == 'en' }}></div>
+<div class="field"><label>Short summary</label><textarea name="summary_{{ code }}" style="min-height:60px">{{ c['summary_' ~ code] or '' }}</textarea></div>
+<div class="field"><label>Full description (separate paragraphs with “ · ”)</label><textarea name="desc_{{ code }}">{{ c['desc_' ~ code] or '' }}</textarea></div></div></details>{% endfor %}
+<div class="row"><button class="btn btn-gold">Save course</button><a href="{{ url_for('admin.courses') }}" class="btn btn-ghost">Cancel</a></div></form>
+{% if c.id %}<form method="post" class="mt" data-confirm="Delete this course permanently?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><button class="btn btn-sm btn-danger">Delete course</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="kicker" style="color:var(--gold-600)">{{ t('portal.admin') }}</span><h1>Assalamu Alaikum, {{ current_user.full_name.split()[0] }}</h1></div><a class="btn btn-sm btn-outline" href="{{ url_for('public.home') }}" target="_blank">View website ↗</a></div>
+{% if not integrations.email or not integrations.whatsapp %}<div class="flash warning">Setup needed: {% if not integrations.email %}<b>Email (SMTP)</b> is not configured — OTPs and notifications are logged, not delivered. {% endif %}{% if not integrations.whatsapp %}<b>WhatsApp Business API</b> is not configured — WhatsApp alerts are logged only. {% endif %}<a href="{{ url_for('admin.settings') }}">See setup status</a></div>{% endif %}
+<h3>Needs your attention</h3>
+<div class="stat-row mb">
+  {% for key, label, ep, args in [('pending_students','Admissions pending','admin.admissions',{}), ('pending_teachers','Teacher applications','admin.teachers',{'status':'pending'}), ('demos','Demo requests','admin.demos',{'status':'requested'}), ('receipts','Receipts to verify','admin.fees',{'status':'submitted'}), ('certs','Certificate requests','admin.certificates',{}), ('exams','Exams to approve','admin.exams',{'status':'submitted'}), ('tickets','Open tickets','admin.tickets',{'status':'open'})] %}
+  <a class="stat {{ 'alert' if stats[key] }}" href="{{ url_for(ep, **args) }}"><b>{{ stats[key] }}</b><span>{{ label }}</span></a>{% endfor %}
+</div>
+<h3>Academy at a glance</h3>
+<div class="stat-row mb">
+  <a class="stat" href="{{ url_for('admin.students', status='active') }}"><b>{{ stats.students }}</b><span>Active students</span></a>
+  <a class="stat" href="{{ url_for('admin.teachers', status='active') }}"><b>{{ stats.teachers }}</b><span>Active teachers</span></a>
+  <a class="stat" href="{{ url_for('admin.courses') }}"><b>{{ stats.courses }}</b><span>Published courses</span></a>
+  <a class="stat" href="{{ url_for('admin.classes') }}"><b>{{ stats.classes_today }}</b><span>Classes today / recurring</span></a>
+  <a class="stat" href="{{ url_for('admin.reports') }}"><b>{{ '{:,}'.format(stats.collected) }}</b><span>Verified fees this month</span></a>
+</div>
+<section class="card"><div class="row"><h3 class="mb-0">Recent activity</h3><span class="spacer"></span><a href="{{ url_for('admin.logs') }}" class="small">Full audit log →</a></div>
+<div class="table-wrap mt" style="box-shadow:none"><table><tbody>{% for a in recent %}<tr><td class="small muted">{{ a.created_at.replace('T',' ') }} UTC</td><td>{{ a.full_name or 'System' }}</td><td><code>{{ a.action }}</code></td><td class="small">{{ a.details }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

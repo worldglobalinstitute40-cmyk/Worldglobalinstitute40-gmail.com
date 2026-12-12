@@ -1,0 +1,8 @@
+{% extends 'teacher/_layout.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted">{{ exam.course }} · {{ exam.kind|title }} · {{ exam.duration_min }} min · pass {{ exam.pass_percent }}%</span><h1>{{ exam.title }}</h1></div><span class="badge {{ exam.status }}">{{ exam.status }}</span></div>
+{% if not editable %}<div class="flash info">This exam has been submitted to the administration and is locked.</div>{% endif %}
+{% include 'partials/question_editor.html' %}
+{% if editable %}<form method="post" class="mt" data-confirm="Submit to Admin? You will not be able to edit the questions afterwards."><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="submit"><button class="btn btn-gold">Submit to Admin for approval</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.results') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.results') }}</h1></div>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Exam</th><th>Course</th><th>Type</th><th>Submitted</th><th>Score</th><th>Result</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.course }}</td><td>{{ r.kind|title }}</td><td>{{ utc(r.submitted_at) }}</td>
+<td>{% if r.status == 'graded' %}<b>{{ r.percent }}%</b> <span class="small muted">({{ r.auto_score + r.manual_score }}/{{ r.max_score }})</span>{% else %}—{% endif %}</td>
+<td>{% if r.status == 'graded' %}<span class="badge {{ 'passed' if r.passed else 'failed' }}">{{ 'Passed' if r.passed else 'Not passed' }}</span>{% else %}<span class="badge awaiting_review">Awaiting teacher review</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

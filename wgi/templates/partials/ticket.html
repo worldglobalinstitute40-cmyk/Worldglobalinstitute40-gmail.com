@@ -1,0 +1,8 @@
+{% extends portal ~ '/_layout.html' %}{% from 'partials/macros.html' import utc with context %}
+{% block title %}{{ tk.ticket_code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted ltr">{{ tk.ticket_code }}</span><h1>{{ tk.subject }}</h1></div><span class="badge {{ tk.status }}">{{ tk.status.replace('_',' ') }}</span></div>
+<div style="max-width:780px">{% for m in msgs %}<div class="msg {{ 'staff' if m.role in ['admin','superadmin'] }}"><header><b>{{ 'Academy support' if m.role in ['admin','superadmin'] else m.full_name }}</b> · {{ utc(m.created_at) }}</header><div style="white-space:pre-line">{{ m.body }}</div></div>{% endfor %}
+{% if tk.status != 'closed' %}<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="field"><label>Reply</label><textarea name="body" required maxlength="5000"></textarea></div><button class="btn">{{ t('form.submit') }}</button></form>{% endif %}
+<p><a href="{{ url_for(portal ~ '.support') }}">← {{ t('p.support') }}</a></p></div>
+{% endblock %}

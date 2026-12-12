@@ -1,0 +1,11 @@
+{% extends 'student/_layout.html' %}
+{% block title %}{{ t('p.id_card') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.id_card') }}</h1><a class="btn btn-gold" href="{{ url_for('student.id_card_pdf_view') }}">⬇ {{ t('p.download_pdf') }}</a></div>
+<div class="idcard-preview" dir="ltr">
+  <div class="top"><span style="width:30px">{% with uid='c' %}{% include 'partials/emblem.html' %}{% endwith %}</span><span>WORLD GLOBAL INSTITUTE<br>& QURAN ACADEMY</span></div>
+  <div class="body">{% if current_user.photo %}<img class="ph" src="{{ url_for('media', stored=current_user.photo) }}" alt="">{% else %}<div class="ph"></div>{% endif %}
+    <div><b style="font-size:.9rem">{{ current_user.full_name }}</b><br><span class="muted">STUDENT ID</span><br><b style="color:var(--emerald-800)">{{ st.student_code }}</b><br><span class="muted">COURSE</span><br><b style="color:var(--emerald-800)">{{ enrollments|map(attribute='title_en')|join(' / ') }}</b></div></div>
+</div>
+<p class="small muted mt">The PDF includes a QR code that anyone can scan to confirm the card is genuine. Print it on card stock (85.6 × 54 mm) or keep it on your phone.</p>
+{% endblock %}

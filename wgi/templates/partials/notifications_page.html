@@ -1,0 +1,6 @@
+{% extends portal ~ '/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.notifications') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.notifications') }}</h1></div>
+<div class="card">{% for n in rows %}<div class="notice">{% if not n.read_at %}<span class="badge open">new</span> {% endif %}<b>{{ n.title }}</b> <span class="small muted">· {{ utc(n.created_at) }}</span>{% if n.body %}<br><span class="small">{{ n.body }}</span>{% endif %}{% if n.link %} <a class="small" href="{{ n.link }}">Open →</a>{% endif %}</div>{% else %}{{ empty() }}{% endfor %}</div>
+{% endblock %}

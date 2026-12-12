@@ -1,0 +1,59 @@
+# One-click deploy on Render.com (Dashboard → New → Blueprint → pick this repository)
+services:
+  - type: web
+    name: wgi-academy
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT --timeout 60 wsgi:app
+    disk:
+      name: wgi-files
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: AUTO_SETUP
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wgi-db
+          property: connectionString
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: SUPERADMIN_EMAIL
+        value: Worldglobalinstitute40@gmail.com
+      - key: ADMIN_WHATSAPP
+        value: "0334-0600315"
+      - key: SITE_URL
+        sync: false          # e.g. https://wgi-academy.onrender.com or your domain
+      - key: SUPERADMIN_INITIAL_PASSWORD
+        sync: false          # your first Super Admin password (8+ chars, letters and numbers)
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: Worldglobalinstitute40@gmail.com
+      - key: SMTP_PASSWORD
+        sync: false          # Gmail App Password (16 letters)
+      - key: MAIL_FROM
+        value: "World Global Institute <Worldglobalinstitute40@gmail.com>"
+      - key: WHATSAPP_TOKEN
+        sync: false          # optional
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false          # optional
+
+databases:
+  - name: wgi-db
+    plan: basic-256mb
+    region: singapore

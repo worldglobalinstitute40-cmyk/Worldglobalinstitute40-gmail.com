@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% from 'partials/macros.html' import field, tzselect with context %}
+{% block title %}{{ t('nav.demo') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <div class="card form-card">
+    <div class="section-head"><h1>{{ t('demo.title') }}</h1><span class="ornament"></span><p class="muted">{{ t('demo.body') }}</p></div>
+    <form method="post" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="form-grid">
+        {{ field('name', t('form.name'), errors, form, attrs='autocomplete="name" maxlength="120"') }}
+        {{ field('email', t('form.email'), errors, form, 'email', attrs='autocomplete="email"') }}
+        {{ field('whatsapp', t('form.whatsapp'), errors, form, 'tel', required=false, hint='+92 3xx xxxxxxx', attrs='autocomplete="tel"') }}
+        {{ field('country', t('form.country'), errors, form, required=false, attrs='autocomplete="country-name"') }}
+        <div class="field"><label for="f-course_id">{{ t('form.course') }}</label><select name="course_id" id="f-course_id"><option value="">—</option>{% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if form.get('course_id') == c.id|string }}>{{ L(c, 'title') }}</option>{% endfor %}</select></div>
+        <div class="field {{ 'has-err' if errors.platform }}"><label for="f-platform">{{ t('form.platform') }} <span class="gold">*</span></label><select name="platform" id="f-platform" required>{% for k, v in platforms.items() %}<option value="{{ k }}" {{ 'selected' if form.get('platform') == k }}>{{ v }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="f-timezone">{{ t('form.timezone') }}</label>{{ tzselect('timezone', timezones, form.get('timezone', 'Asia/Karachi'), auto=not form.get('timezone')) }}</div>
+        {{ field('preferred_at', t('form.preferred_time'), errors, form, 'datetime-local') }}
+        {{ field('message', t('form.message'), errors, form, 'textarea', required=false, cls='full', attrs='maxlength="1000"') }}
+      </div>
+      <button class="btn btn-gold">{{ t('home.cta_demo') }}</button>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

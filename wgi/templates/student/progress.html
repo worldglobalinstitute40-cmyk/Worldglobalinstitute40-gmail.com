@@ -1,0 +1,8 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.progress') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.progress') }}</h1></div>
+<div class="grid g2">{% for r in rows %}<div class="card"><h3>{{ r.title_en }}</h3><div class="progress"><i style="width:{{ r.progress }}%"></i></div><p class="small muted">Course progress (updated by your teacher): {{ r.progress }}%</p>
+<dl class="kv small"><dt>Average exam score</dt><dd>{{ (r.avg_score|round|int ~ '%') if r.avg_score is not none else '—' }}</dd><dt>Assignments submitted</dt><dd>{{ r.assign_done }} / {{ r.assign_total }}</dd><dt>Status</dt><dd><span class="badge {{ r.status }}">{{ r.status }}</span></dd></dl></div>
+{% else %}<div class="card">{{ empty() }}</div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}World Global Institute & Quran Academy</title>
+<meta name="description" content="Online Quran, Hadith, Islamic Studies, Arabic and US Medical Billing courses for students worldwide — in Urdu, Pashto, English and Arabic.">
+<meta name="theme-color" content="#064e3b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23064e3b' stroke='%23c9a227' stroke-width='5'/%3E%3Ctext x='50' y='60' text-anchor='middle' font-size='30' font-family='Georgia' fill='%23f3e5ab'%3EW%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="container">
+  <span class="ltr">📞 <a href="{{ wa_link(contact_whatsapp) }}" rel="noopener">{{ contact_whatsapp }}</a> &nbsp;·&nbsp; ✉️ <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></span>
+  <nav class="langs" aria-label="{{ t('lang.choose') }}">{% for c in LANG_ORDER %}<a href="{{ url_for('public.set_lang', code=c, next=request.full_path) }}" class="{{ 'on' if c == lang }}" lang="{{ c }}" hreflang="{{ c }}">{{ LANGS[c].native }}</a>{% endfor %}</nav>
+</div></div>
+<header class="nav"><div class="container">
+  <a class="brand" href="{{ url_for('public.home') }}">{% include 'partials/emblem.html' %}<span><b>World Global Institute</b><small>& Quran Academy</small></span></a>
+  <button class="nav-toggle" data-toggle="menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">☰</button>
+  <ul class="menu" id="menu">
+    {% set ep = request.endpoint or '' %}
+    <li><a href="{{ url_for('public.home') }}" class="{{ 'on' if ep == 'public.home' }}">{{ t('nav.home') }}</a></li>
+    <li><a href="{{ url_for('public.courses') }}" class="{{ 'on' if ep.startswith('public.course') }}">{{ t('nav.courses') }}</a></li>
+    <li><a href="{{ url_for('public.medical_billing') }}" class="{{ 'on' if ep == 'public.medical_billing' }}">{{ t('nav.medical') }}</a></li>
+    <li><a href="{{ url_for('public.about') }}" class="{{ 'on' if ep == 'public.about' }}">{{ t('nav.about') }}</a></li>
+    <li><a href="{{ url_for('public.notices') }}" class="{{ 'on' if ep == 'public.notices' }}">{{ t('nav.notices') }}</a></li>
+    <li><a href="{{ url_for('public.verify') }}" class="{{ 'on' if ep.startswith('public.verify') }}">{{ t('nav.verify') }}</a></li>
+    {% if current_user %}
+      <li><a class="btn btn-sm" href="{{ url_for({'student':'student.dashboard','teacher':'teacher.dashboard'}.get(current_user.role, 'admin.dashboard')) }}">{{ t('nav.dashboard') }}{% if unread_count %} ({{ unread_count }}){% endif %}</a></li>
+      <li><form method="post" action="{{ url_for('auth.logout') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-sm btn-ghost">{{ t('nav.logout') }}</button></form></li>
+    {% else %}
+      <li><a href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a></li>
+      <li><a class="btn btn-sm btn-gold" href="{{ url_for('public.demo') }}">{{ t('nav.demo') }}</a></li>
+    {% endif %}
+  </ul>
+</div></header>
+{% block body %}
+<main id="main">
+  <div class="container">{% include 'partials/flash.html' %}</div>
+  {% block content %}{% endblock %}
+</main>
+{% include 'partials/footer.html' %}
+{% endblock %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Languages{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Languages</h1></div>
+{% set enabled = setting('enabled_languages','en,ur,ps,ar').split(',') %}
+<form method="post" class="card" style="max-width:640px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<table><thead><tr><th>Language</th><th>Direction</th><th>Interface strings translated</th><th>Enabled</th><th>Default</th></tr></thead><tbody>
+{% for c in ['en','ur','ps','ar'] %}<tr><td>{{ LANGS[c].native }} ({{ LANGS[c].name }})</td><td>{{ LANGS[c].dir|upper }}</td><td>{{ coverage[c] }} / {{ total }}</td><td><input type="checkbox" name="enabled" value="{{ c }}" {{ 'checked' if c in enabled }} aria-label="Enable {{ LANGS[c].name }}"></td><td><input type="radio" name="default" value="{{ c }}" {{ 'checked' if setting('default_language','en') == c }} aria-label="Default {{ LANGS[c].name }}"></td></tr>{% endfor %}</tbody></table>
+<button class="btn mt">Save</button></form>
+<p class="small muted mt">Interface translations live in <code>wgi/i18n.py</code>. Course titles and descriptions are edited per language on each course page. Have Pashto and Arabic strings reviewed by a native speaker before launch. Admin-panel screens are in English.</p>
+{% endblock %}

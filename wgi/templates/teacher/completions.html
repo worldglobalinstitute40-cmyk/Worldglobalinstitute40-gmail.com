@@ -1,0 +1,11 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.completions') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.completions') }}</h1></div>
+<p class="small muted">Confirm course completion for students who have passed the final examination. This sends a certificate permission request to the administration — you cannot issue certificates directly.</p>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Final exam</th><th>Certificate</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.course }}</td><td>{% if r.final %}<span class="badge passed">passed {{ r.final.percent }}%</span>{% else %}<span class="badge">not yet passed</span>{% endif %}</td>
+<td>{% if r.cert %}<span class="badge {{ r.cert.status }}">{{ r.cert.status }}</span>{% else %}—{% endif %}</td>
+<td>{% if r.final and (not r.cert or r.cert.status == 'rejected') %}<form method="post" class="row" data-confirm="Confirm that {{ r.full_name }} has completed {{ r.course }}?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="enrollment_id" value="{{ r.enrollment_id }}"><input name="note" placeholder="Note (optional)"><button class="btn btn-sm btn-gold">Confirm completion</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

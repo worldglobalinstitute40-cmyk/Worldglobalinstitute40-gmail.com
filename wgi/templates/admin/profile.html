@@ -1,0 +1,8 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import tzselect, langselect with context %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My Profile</h1></div>
+<div class="grid g2"><form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="field"><label>Name</label><input name="full_name" value="{{ current_user.full_name }}"></div><div class="field"><label>Email</label><input value="{{ current_user.email }}" disabled></div>
+<div class="field"><label for="f-language">{{ t('form.language') }}</label>{{ langselect('language', current_user.language) }}</div><div class="field"><label for="f-timezone">Time zone (used for scheduling forms)</label>{{ tzselect('timezone', timezones, current_user.timezone, auto=False) }}</div><button class="btn">Save</button></form>
+<section class="card"><h3>🔑 Change password</h3>{% include 'partials/password_form.html' %}</section></div>
+{% endblock %}

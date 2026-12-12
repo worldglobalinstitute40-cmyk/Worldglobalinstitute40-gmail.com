@@ -1,0 +1,15 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.quizzes') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.quizzes') }}</h1><p class="small muted mb-0">Create quizzes and exams, then submit them to the administration, which sets the schedule and opens them to students.</p></div>
+<details class="box" {{ 'open' if not rows }}><summary>+ New quiz / exam</summary>
+<form method="post" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="field"><label>Course</label><select name="course_id" required>{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div>
+<div class="field"><label>Type</label><select name="kind"><option value="quiz">Timed quiz</option><option value="mcq">MCQ test</option><option value="written">Written exam</option><option value="final">Final examination</option></select></div>
+<div class="field full"><label>Title</label><input name="title" required maxlength="200"></div>
+<div class="field full"><label>Instructions</label><textarea name="instructions" style="min-height:70px"></textarea></div>
+<div class="field"><label>Duration (minutes)</label><input type="number" name="duration_min" value="20" min="1" max="300"></div><div class="field"><label>Pass mark (%)</label><input type="number" name="pass_percent" value="50" min="1" max="100"></div></div>
+<button class="btn">Create & add questions</button></form></details>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Title</th><th>Type</th><th>Course</th><th>Questions</th><th>Status</th></tr></thead><tbody>
+{% for e in rows %}<tr><td><a href="{{ url_for('teacher.exam_edit', eid=e.id) }}">{{ e.title }}</a></td><td>{{ e.kind|title }}</td><td>{{ e.course }}</td><td>{{ e.nq }}</td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

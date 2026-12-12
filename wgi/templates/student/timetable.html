@@ -1,0 +1,9 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.timetable') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.timetable') }}</h1><p class="small muted mb-0">{{ t('p.local_time_note') }} <b data-local-tz>{{ current_user.timezone }}</b></p></div>
+{% if classes %}<div class="table-wrap"><table><thead><tr><th>Class</th><th>Course</th><th>Teacher</th><th>Next session</th><th>Duration</th><th>Platform</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in classes %}<tr><td>{% if c.is_live %}<span class="live-dot"></span>{% endif %}{{ c.title }}{% if c.repeat_weekly %}<br><span class="small muted">Weekly</span>{% endif %}</td><td>{{ c.course_title }}</td><td>{{ c.teacher_name or '—' }}</td><td>{{ utc(c.next_at) }}</td><td>{{ c.duration_min }} min</td><td>{{ c.platform.replace('_',' ').title() }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td>
+<td>{% if c.meeting_link and c.status == 'scheduled' and not c.is_past %}<a class="btn btn-sm {{ 'btn-gold' if c.is_live else 'btn-outline' }}" href="{{ c.meeting_link }}" target="_blank" rel="noopener">{{ t('p.join') }}</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty('Your classes will appear here once the academy schedules them.') }}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}{{ t('nav.contact') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:820px">
+  <div class="section-head center"><h1>{{ t('contact.title') }}</h1><span class="ornament"></span><p>{{ t('contact.body') }}</p></div>
+  <div class="grid g2">
+    <a class="card contact-card" href="{{ wa_link(contact_whatsapp) }}" rel="noopener" style="text-decoration:none;color:inherit"><span class="ico">💬</span><span><b>WhatsApp</b><br><span class="ltr">{{ contact_whatsapp }}</span></span></a>
+    <a class="card contact-card" href="mailto:{{ contact_email }}" style="text-decoration:none;color:inherit"><span class="ico">✉️</span><span><b>{{ t('form.email') }}</b><br><span class="ltr" style="word-break:break-all">{{ contact_email }}</span></span></a>
+  </div>
+</div></section>
+{% endblock %}

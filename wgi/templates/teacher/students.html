@@ -1,0 +1,9 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.students') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.students') }}</h1></div>
+{% if students %}<div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Country / time zone</th><th>WhatsApp</th><th>Progress</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.full_name }}<br><span class="small muted ltr">{{ s.student_code }}</span></td><td>{{ s.course }}</td><td>{{ s.country }}<br><span class="small muted">{{ s.timezone }}</span></td><td class="ltr">{{ s.whatsapp }}</td>
+<td><form method="post" action="{{ url_for('teacher.set_progress', enr_id=s.enrollment_id) }}" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="number" name="progress" min="0" max="100" value="{{ s.progress }}" style="width:80px" aria-label="Progress %"><button class="btn btn-sm btn-outline">Save</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty('Students will appear here once the administration assigns them to you.') }}</div>{% endif %}
+{% endblock %}

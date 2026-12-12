@@ -1,0 +1,26 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('portal.student') }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="kicker" style="color:var(--gold-600)">{{ t('portal.student') }}</span><h1>{{ t('auth.welcome') }}, {{ current_user.full_name.split()[0] }}</h1></div>
+<div class="small muted">Student ID: <b class="ltr">{{ g.student.student_code }}</b></div></div>
+<div class="stat-row mb">
+  <a class="stat" href="{{ url_for('student.attendance') }}"><b>{{ stats.attendance ~ '%' if stats.attendance is not none else '—' }}</b><span>{{ t('p.attendance') }}</span></a>
+  <a class="stat {{ 'alert' if stats.pending_assignments }}" href="{{ url_for('student.assignments') }}"><b>{{ stats.pending_assignments }}</b><span>{{ t('p.assignments') }}</span></a>
+  <a class="stat {{ 'alert' if stats.fees_due }}" href="{{ url_for('student.fees') }}"><b>{{ stats.fees_due }}</b><span>{{ t('p.fees') }}</span></a>
+  <a class="stat" href="{{ url_for('student.certificates') }}"><b>{{ stats.certificates }}</b><span>{{ t('p.certificates') }}</span></a>
+</div>
+<div class="grid g2">
+  <section class="card"><h3>🗓 {{ t('p.upcoming') }}</h3><p class="small muted">{{ t('p.local_time_note') }} (<span data-local-tz>{{ current_user.timezone }}</span>)</p>
+    {% for c in classes %}<div class="notice"><b>{% if c.is_live %}<span class="live-dot"></span>{% endif %}{{ c.title }}</b> · <span class="small">{{ c.course_title }}</span><br>{{ utc(c.next_at) }} · {{ c.duration_min }} min · {{ c.platform.replace('_',' ').title() }}
+      {% if c.meeting_link %}<br><a class="btn btn-sm {{ 'btn-gold' if c.is_live else 'btn-outline' }} mt" href="{{ c.meeting_link }}" target="_blank" rel="noopener">{{ t('p.join') }} ↗</a>{% endif %}</div>
+    {% else %}{{ empty() }}{% endfor %}
+  </section>
+  <section class="card"><h3>📚 {{ t('p.courses') }}</h3>
+    {% for e in enrollments %}<div class="mb"><div class="row"><b>{{ L(e, 'title') }}</b><span class="spacer"></span><span class="badge {{ e.status }}">{{ e.status }}</span></div>
+      <div class="small muted">{{ e.teacher_name or 'Teacher to be assigned' }}</div><div class="progress mt" style="margin-top:.4rem"><i style="width:{{ e.progress }}%"></i></div></div>
+    {% else %}{{ empty() }}{% endfor %}
+  </section>
+  <section class="card"><h3>📣 {{ t('p.announcements') }}</h3>{% for n in notices %}<div class="notice"><b>{{ n.title }}</b><br><span class="small">{{ n.body|truncate(140) }}</span></div>{% else %}{{ empty() }}{% endfor %}</section>
+  <section class="card"><h3>🪪 {{ t('p.id_card') }}</h3><p class="small muted">Download, print or show your digital Student ID card.</p><a class="btn btn-sm" href="{{ url_for('student.id_card_pdf_view') }}">{{ t('p.download_pdf') }}</a></section>
+</div>
+{% endblock %}

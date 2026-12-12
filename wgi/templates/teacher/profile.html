@@ -1,0 +1,10 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import tzselect, langselect with context %}
+{% block title %}{{ t('p.profile') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.profile') }}</h1></div>
+<div class="grid g2"><section class="card"><dl class="kv"><dt>{{ t('form.name') }}</dt><dd>{{ current_user.full_name }}</dd><dt>Teacher ID</dt><dd class="ltr">{{ tc.teacher_code }}</dd><dt>{{ t('form.email') }}</dt><dd class="ltr">{{ current_user.email }}</dd>
+<dt>{{ t('form.can_teach') }}</dt><dd>{{ tc.courses_can_teach }}</dd><dt>{{ t('form.teach_langs') }}</dt><dd>{{ tc.teaching_languages }}</dd><dt>{{ t('form.qualifications') }}</dt><dd>{{ tc.qualifications }}</dd><dt>{{ t('form.islamic_q') }}</dt><dd>{{ tc.islamic_qualifications or '—' }}</dd></dl></section>
+<section class="card"><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="field"><label>{{ t('form.whatsapp') }}</label><input name="whatsapp" value="{{ current_user.whatsapp or '' }}"></div>
+<div class="field"><label for="f-language">{{ t('form.language') }}</label>{{ langselect('language', current_user.language) }}</div><div class="field"><label for="f-timezone">{{ t('form.timezone') }}</label>{{ tzselect('timezone', timezones, current_user.timezone, auto=False) }}</div><button class="btn">{{ t('form.save') }}</button></form>
+<h3 class="mt">🔑 {{ t('form.password') }}</h3>{% include 'partials/password_form.html' %}</section></div>
+{% endblock %}

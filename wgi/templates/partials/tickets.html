@@ -1,0 +1,11 @@
+{% extends portal ~ '/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.support') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.support') }}</h1></div>
+<div class="grid g2" style="align-items:start">
+<section class="card"><h3>{{ t('p.new_ticket') }}</h3><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<div class="field"><label>Category</label><select name="category"><option value="general">General</option><option value="classes">Classes & schedule</option><option value="fees">Fees & payments</option><option value="technical">Technical / portal</option><option value="complaint">Complaint</option><option value="certificate">Certificate</option></select></div>
+<div class="field"><label>Subject</label><input name="subject" maxlength="150" required></div><div class="field"><label>{{ t('form.message') }}</label><textarea name="body" maxlength="5000" required></textarea></div><button class="btn">{{ t('form.submit') }}</button></form></section>
+<section class="card"><h3>Your tickets</h3>{% for tk in rows %}<div class="notice"><a href="{{ url_for(portal ~ '.ticket', tid=tk.id) }}"><b class="ltr">{{ tk.ticket_code }}</b></a> · {{ tk.subject }} <span class="badge {{ tk.status }}">{{ tk.status.replace('_',' ') }}</span><br><span class="small muted">Updated {{ utc(tk.updated_at) }}</span></div>{% else %}{{ empty() }}{% endfor %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}Certificates{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Certificate Management</h1><a class="btn btn-sm btn-outline" href="{{ url_for('public.verify') }}" target="_blank">Public verification page ↗</a></div>
+<div class="steps">1 Course completed → 2 Final exam taken → 3 Passing result → 4 Teacher confirms → 5 Request sent to Admin → <b>6 Admin grants permission → 7 Authorized person issues</b> → 8 Record stored permanently</div>
+<nav class="tabs">{% for k, l in [('','All'),('requested','Requested'),('approved','Approved — ready to issue'),('issued','Issued'),('rejected','Rejected'),('revoked','Revoked')] %}<a href="?status={{ k }}" class="{{ 'on' if status == k }}">{{ l }}</a>{% endfor %}</nav>
+{% if rows %}<div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Final exam</th><th>Confirmed by</th><th>Status</th><th>Certificate ID</th><th>Actions</th></tr></thead><tbody>
+{% for c in rows %}<tr><td>{{ c.full_name }}</td><td>{{ c.course }}</td><td>{{ c.percent ~ '%' if c.percent is not none else '—' }}</td><td class="small">{{ c.teacher }}<br>{{ c.requested_at[:10] }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td><td class="ltr">{{ c.cert_code or '—' }}</td>
+<td><form method="post" class="row"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ c.id }}">
+{% if c.status == 'requested' %}<button class="btn btn-sm" name="action" value="approve">Grant permission</button><button class="btn btn-sm btn-ghost" name="action" value="reject">Reject</button>
+{% elif c.status == 'approved' %}<button class="btn btn-sm btn-gold" name="action" value="issue">Issue certificate</button><button class="btn btn-sm btn-ghost" name="action" value="reject">Reject</button>
+{% elif c.status == 'issued' %}<a class="btn btn-sm btn-outline" href="{{ url_for('admin.certificate_pdf_view', cid=c.id) }}" target="_blank">PDF</a><input name="note" placeholder="Revocation reason" style="width:130px"><button class="btn btn-sm btn-ghost" name="action" value="revoke">Revoke</button>{% endif %}</form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

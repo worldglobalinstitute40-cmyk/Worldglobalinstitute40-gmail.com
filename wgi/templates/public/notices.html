@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}{{ t('nav.notices') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container" style="max-width:860px">
+  <div class="section-head"><h1>{{ t('home.notice_board') }}</h1><span class="ornament"></span></div>
+  {% for n in notices %}<article class="card mb"><div class="row"><span class="badge">{{ n.category }}</span>{% if n.pinned %}<span>📌</span>{% endif %}<span class="spacer"></span><time class="small muted" data-utc="{{ n.created_at }}" data-fmt="date">{{ n.created_at[:10] }}</time></div><h3 class="mt">{{ n.title }}</h3><p class="mb-0" style="white-space:pre-line">{{ n.body }}</p></article>
+  {% else %}<p class="muted">{{ t('home.no_notices') }}</p>{% endfor %}
+</div></section>
+{% endblock %}

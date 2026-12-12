@@ -1,0 +1,9 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import utc, empty with context %}
+{% block title %}{{ t('p.classes') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.classes') }}</h1><p class="small muted mb-0">Only the administration can create or change schedules.</p></div>
+{% if classes %}<div class="table-wrap"><table><thead><tr><th>Class</th><th>Course</th><th>Starts</th><th>Duration</th><th>Platform</th><th>Students</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in classes %}<tr><td>{{ c.title }}{% if c.repeat_weekly %}<br><span class="small muted">Weekly</span>{% endif %}</td><td>{{ c.course }}</td><td>{{ utc(c.starts_at) }}</td><td>{{ c.duration_min }} min</td><td>{{ c.platform.replace('_',' ').title() }}</td><td>{{ c.n }}</td><td><span class="badge {{ c.status }}">{{ c.status }}</span></td>
+<td class="row">{% if c.meeting_link %}<a class="btn btn-sm btn-outline" href="{{ c.meeting_link }}" target="_blank" rel="noopener">{{ t('p.join') }}</a>{% endif %}<a class="btn btn-sm" href="{{ url_for('teacher.attendance', cid=c.id) }}">{{ t('p.attendance') }}</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="card">{{ empty('No classes assigned yet.') }}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Website content{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Website Content</h1><a class="btn btn-sm btn-outline" href="{{ url_for('public.home') }}" target="_blank">Preview ↗</a></div>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<div class="grid g2" style="align-items:start">
+<section class="card"><h3>Branding images</h3><p class="small muted">Upload the official academy logo, CEO photograph and authorized signature. Until uploaded, a neutral placeholder emblem is shown.</p>
+{% for key, label in [('logo_file','Academy logo (square)'),('ceo_photo_file','CEO photograph'),('signature_file','Authorized signature (PNG, transparent)')] %}<div class="field"><label>{{ label }}</label>
+{% if setting(key) %}<img src="{{ url_for('public_media', stored=setting(key)) if key != 'signature_file' else url_for('media', stored=setting(key)) }}" alt="" style="max-height:90px;margin-bottom:.4rem;border-radius:6px"><label class="check small"><input type="checkbox" name="remove_{{ key }}"> Remove</label>{% endif %}<input type="file" name="{{ key }}" accept="image/*"></div>{% endfor %}</section>
+<section class="card"><h3>CEO profile</h3>
+<div class="field"><label>Name</label><input name="ceo_name" value="{{ setting('ceo_name','') }}"></div><div class="field"><label>Title</label><input name="ceo_title" value="{{ setting('ceo_title','') }}"></div>
+<div class="field"><label>Profile</label><textarea name="ceo_bio">{{ setting('ceo_bio','') }}</textarea></div><div class="field"><label>Mission statement</label><textarea name="ceo_mission" style="min-height:70px">{{ setting('ceo_mission','') }}</textarea></div>
+<div class="field"><label>Name printed under signature on certificates</label><input name="signatory_name" value="{{ setting('signatory_name','') }}"></div></section>
+<section class="card"><h3>Contact (public)</h3><div class="field"><label>WhatsApp</label><input name="contact_whatsapp" value="{{ setting('contact_whatsapp','') }}"></div><div class="field"><label>Email</label><input name="contact_email" value="{{ setting('contact_email','') }}"></div><p class="small muted">No office address is displayed on the website.</p></section>
+<section class="card"><h3>Homepage hero (English override)</h3><p class="small muted">Leave empty to use the translated default text in all four languages.</p><div class="field"><label>Headline</label><input name="hero_title_override" value="{{ setting('hero_title_override','') }}"></div><div class="field"><label>Sub-heading</label><textarea name="hero_sub_override" style="min-height:70px">{{ setting('hero_sub_override','') }}</textarea></div></section>
+</div><button class="btn btn-gold mt">Save website content</button></form>
+{% endblock %}

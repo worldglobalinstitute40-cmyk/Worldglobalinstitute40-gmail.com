@@ -1,0 +1,13 @@
+{% extends 'teacher/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.materials') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.materials') }}</h1></div>
+{% if courses %}<details class="box"><summary>+ Upload material</summary><form method="post" enctype="multipart/form-data" class="mt"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="form-grid">
+<div class="field"><label>Course</label><select name="course_id">{% for c in courses %}<option value="{{ c.id }}">{{ c.title_en }}</option>{% endfor %}</select></div>
+<div class="field"><label>Category</label><select name="category">{% for c in ['Notes','Quran books','Islamic books','Hadith materials','Arabic learning','Medical Billing','Assignments'] %}<option>{{ c }}</option>{% endfor %}</select></div>
+<div class="field full"><label>Title</label><input name="title" required></div><div class="field full"><label>Description</label><textarea name="description" style="min-height:60px"></textarea></div>
+<div class="field"><label>File (PDF, image, doc)</label><input type="file" name="file"></div><div class="field"><label>…or https link</label><input name="external_url" type="url"></div></div>
+<p class="hint">Uploads become visible to students after the administration publishes them.</p><button class="btn">Upload</button></form></details>{% endif %}
+<div class="grid g3">{% for i in rows %}<div class="card"><div class="row"><span class="badge">{{ i.category }}</span><span class="spacer"></span><span class="badge {{ 'active' if i.is_published else 'pending' }}">{{ 'published' if i.is_published else 'awaiting admin' }}</span></div><h4 class="mt">{{ i.title }}</h4><p class="small muted">{{ i.course or 'All students' }}</p>
+{% if i.file %}<a class="btn btn-sm btn-outline" href="{{ url_for('media', stored=i.file) }}">Open</a>{% elif i.external_url %}<a class="btn btn-sm btn-outline" href="{{ i.external_url }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</div>{% else %}<div class="card">{{ empty() }}</div>{% endfor %}</div>
+{% endblock %}

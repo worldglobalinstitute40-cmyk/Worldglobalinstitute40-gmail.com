@@ -1,0 +1,7 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Backups{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Database Backups</h1><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-gold">Create backup now</button></form></div>
+<p class="small muted">Creates a portable JSON export of every table{% if not is_pg %} plus a native SQLite copy{% endif %}. Uploaded files (photos, receipts, library) live in the uploads folder — back that folder up too.{% if is_pg %} For PostgreSQL, also schedule <code>pg_dump</code> on the server (see DEPLOYMENT.md).{% endif %} Store downloaded backups somewhere private: they contain personal data.</p>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Size</th><th></th></tr></thead><tbody>{% for b in backups %}<tr><td class="ltr">{{ b.name }}</td><td>{{ b.size_kb }} KB</td><td><a class="btn btn-sm btn-outline" href="{{ url_for('admin.backup_download', name=b.name) }}">Download</a></td></tr>{% else %}<tr><td colspan="3" class="muted">No backups yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

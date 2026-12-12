@@ -1,0 +1,9 @@
+{% extends 'admin/_layout.html' %}{% from 'partials/macros.html' import utc with context %}
+{% block title %}{{ tk.ticket_code }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="small muted ltr">{{ tk.ticket_code }} · {{ tk.category }}</span><h1>{{ tk.subject }}</h1><span class="small">{{ tk.full_name }} ({{ tk.role }}) · <span class="ltr">{{ tk.email }}</span></span></div><span class="badge {{ tk.status }}">{{ tk.status.replace('_',' ') }}</span></div>
+<div style="max-width:800px">{% for m in msgs %}<div class="msg {{ 'staff' if m.role in ['admin','superadmin'] }}"><header><b>{{ m.full_name }}</b> · {{ utc(m.created_at) }}</header><div style="white-space:pre-line">{{ m.body }}</div></div>{% endfor %}
+<form method="post" class="card"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><div class="field"><label>Reply (emailed to the user)</label><textarea name="body"></textarea></div>
+<div class="row"><select name="status" aria-label="Status">{% for s in ['open','in_progress','resolved','closed'] %}<option value="{{ s }}" {{ 'selected' if tk.status == s }}>{{ s.replace('_',' ') }}</option>{% endfor %}</select><button class="btn">Save</button></div></form>
+<p><a href="{{ url_for('admin.tickets') }}">← All tickets</a></p></div>
+{% endblock %}

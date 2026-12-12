@@ -1,0 +1,8 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.library') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.library') }}</h1></div>
+{% if items %}{% for cat, group in items|groupby('category') %}<h3 class="mt">{{ cat }}</h3><div class="grid g3">{% for i in group %}<div class="card"><h4>{{ i.title }}</h4>{% if i.course %}<span class="badge">{{ i.course }}</span>{% endif %}<p class="small muted">{{ i.description }}</p>
+{% if i.file %}<a class="btn btn-sm" href="{{ url_for('media', stored=i.file) }}">⬇ Download</a>{% endif %}{% if i.external_url %} <a class="btn btn-sm btn-outline" href="{{ i.external_url }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</div>{% endfor %}</div>{% endfor %}
+{% else %}<div class="card">{{ empty() }}</div>{% endif %}
+{% endblock %}

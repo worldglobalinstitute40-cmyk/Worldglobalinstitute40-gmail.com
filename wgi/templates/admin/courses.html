@@ -1,0 +1,8 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Courses</h1><a class="btn btn-sm btn-gold" href="{{ url_for('admin.course_edit') }}">+ New course</a></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Course</th><th>Category</th><th>Fee</th><th>Fee shown publicly</th><th>Enrollments</th><th>Status</th></tr></thead><tbody>
+{% for c in rows %}<tr><td>{{ c.sort_order }}</td><td>{{ c.icon }} <a href="{{ url_for('admin.course_edit', cid=c.id) }}">{{ c.title_en }}</a><br><span class="small muted">{{ c.title_ur }} · {{ c.title_ar }}</span></td><td>{{ c.category }}</td><td>{{ ('{:,}'.format(c.fee_amount) ~ ' ' ~ c.fee_currency) if c.fee_amount else '—' }}</td><td>{{ 'Yes' if c.fee_public else 'No' }}</td><td>{{ c.n }}</td><td><span class="badge {{ 'active' if c.is_published else 'draft' }}">{{ 'published' if c.is_published else 'hidden' }}</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

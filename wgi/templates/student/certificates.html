@@ -1,0 +1,9 @@
+{% extends 'student/_layout.html' %}{% from 'partials/macros.html' import empty with context %}
+{% block title %}{{ t('p.certificates') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('p.certificates') }}</h1></div>
+<p class="small muted">Certificates are issued after you pass the final examination, your teacher confirms completion, and the academy administration approves.</p>
+<div class="grid g2">{% for c in rows %}<div class="card"><div class="row"><h3 class="mb-0">🎓 {{ c.course }}</h3><span class="spacer"></span><span class="badge {{ c.status }}">{{ c.status }}</span></div>
+{% if c.status == 'issued' %}<p class="mt">Certificate ID: <b class="ltr">{{ c.cert_code }}</b><br><span class="small muted">Issued {{ c.issued_at[:10] }}</span></p><a class="btn btn-gold btn-sm" href="{{ url_for('student.certificate_download', code=c.cert_code) }}">⬇ {{ t('p.download_pdf') }}</a> <a class="btn btn-outline btn-sm" href="{{ url_for('public.verify_code', code=c.cert_code) }}">{{ t('nav.verify') }}</a>
+{% else %}<p class="small muted mt">In process — awaiting administration approval.</p>{% endif %}</div>{% else %}<div class="card">{{ empty() }}</div>{% endfor %}</div>
+{% endblock %}

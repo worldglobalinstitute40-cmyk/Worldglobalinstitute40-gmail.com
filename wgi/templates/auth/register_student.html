@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% from 'partials/macros.html' import field, tzselect, langselect with context %}
+{% block title %}{{ t('adm.title') }}{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><div class="card form-card">
+  <div class="section-head"><h1>{{ t('adm.title') }}</h1><span class="ornament"></span></div>
+  <div class="steps">{{ t('adm.steps') }}</div>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="form-grid">
+      {{ field('full_name', t('form.full_name'), errors, form, cls='full', attrs='autocomplete="name" maxlength="120"', hint='English letters recommended — this is printed on your ID card and certificates.') }}
+      {{ field('email', t('form.email'), errors, form, 'email', attrs='autocomplete="email"') }}
+      {{ field('whatsapp', t('form.whatsapp'), errors, form, 'tel', hint='Include country code, e.g. +92 334 0600315', attrs='autocomplete="tel"') }}
+      {{ field('country', t('form.country'), errors, form, attrs='autocomplete="country-name"') }}
+      {{ field('city', t('form.city'), errors, form, attrs='autocomplete="address-level2"') }}
+      <div class="field"><label for="f-gender">{{ t('form.gender') }}</label><select name="gender" id="f-gender"><option value="">—</option><option value="male" {{ 'selected' if form.get('gender')=='male' }}>{{ t('form.male') }}</option><option value="female" {{ 'selected' if form.get('gender')=='female' }}>{{ t('form.female') }}</option></select></div>
+      {{ field('date_of_birth', t('form.dob'), errors, form, 'date', required=false) }}
+      <div class="field"><label for="f-language">{{ t('form.language') }}</label>{{ langselect('language', form.get('language', lang)) }}</div>
+      <div class="field"><label for="f-timezone">{{ t('form.timezone') }}</label>{{ tzselect('timezone', timezones, form.get('timezone', 'Asia/Karachi'), auto=not form.get('timezone')) }}</div>
+      <div class="field full {{ 'has-err' if errors.course_id }}"><label for="f-course_id">{{ t('form.course') }} <span class="gold">*</span></label><select name="course_id" id="f-course_id" required><option value="">—</option>{% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if (form.get('course_id') or preselect|string) == c.id|string }}>{{ L(c, 'title') }}</option>{% endfor %}</select>{% if errors.course_id %}<div class="err">{{ errors.course_id }}</div>{% endif %}</div>
+      {{ field('education', t('form.education'), errors, form, 'textarea', cls='full', hint='e.g. Grade 7 / Matric / F.A. / Graduate; previous Quran learning', attrs='maxlength="500" style="min-height:80px"') }}
+      {{ field('guardian_name', t('form.guardian'), errors, form, required=false, cls='full') }}
+      <div class="field full {{ 'has-err' if errors.photo }}"><label for="f-photo">{{ t('form.photo') }} <span class="gold">*</span></label><input type="file" id="f-photo" name="photo" accept="image/jpeg,image/png,image/webp" required><div class="hint">JPG/PNG/WebP, max 5 MB. Used on your Student ID card.</div>{% if errors.photo %}<div class="err">{{ errors.photo }}</div>{% endif %}</div>
+      {{ field('notes', t('form.notes'), errors, form, 'textarea', required=false, cls='full', attrs='maxlength="1000" style="min-height:70px"') }}
+      {{ field('password', t('form.password'), errors, form, 'password', hint=t('form.password_hint'), attrs='autocomplete="new-password" minlength="8"', value='') }}
+      {{ field('password2', t('form.password2'), errors, form, 'password', attrs='autocomplete="new-password"', value='') }}
+      <div class="field full {{ 'has-err' if errors.consent }}"><label class="check"><input type="checkbox" name="consent" value="1" {{ 'checked' if form.get('consent') }} required> {{ t('form.consent') }}</label>{% if errors.consent %}<div class="err">{{ errors.consent }}</div>{% endif %}</div>
+    </div>
+    <button class="btn btn-gold">{{ t('form.submit') }}</button>
+  </form>
+</div></div></section>
+{% endblock %}

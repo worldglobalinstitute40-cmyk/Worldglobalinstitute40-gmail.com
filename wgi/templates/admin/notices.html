@@ -1,0 +1,14 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Notice Board</h1></div>
+<form method="post" class="card mb"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="save">{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+<h3>{{ 'Edit notice' if edit else 'New notice' }}</h3><div class="form-grid"><div class="field full"><label>Title</label><input name="title" value="{{ edit.title if edit else '' }}" required></div>
+<div class="field"><label>Category</label><select name="category">{% for c in ['admission','course','holiday','exam','update'] %}<option {{ 'selected' if edit and edit.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+<div class="field"><label>Audience</label><select name="audience">{% for k, l in [('public','Public website + everyone'),('students','Students only'),('teachers','Teachers only'),('all_users','All logged-in users')] %}<option value="{{ k }}" {{ 'selected' if edit and edit.audience == k }}>{{ l }}</option>{% endfor %}</select></div>
+<div class="field full"><label>Text</label><textarea name="body" required>{{ edit.body if edit else '' }}</textarea></div>
+<label class="check"><input type="checkbox" name="pinned" {{ 'checked' if edit and edit.pinned }}> Pin to top</label><label class="check"><input type="checkbox" name="is_published" {{ 'checked' if not edit or edit.is_published }}> Published</label></div>
+<button class="btn mt">Save</button>{% if edit %} <a class="btn btn-ghost" href="{{ url_for('admin.notices') }}">Cancel</a>{% endif %}</form>
+<div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Audience</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>{% for n in rows %}<tr><td>{% if n.pinned %}📌 {% endif %}{{ n.title }}</td><td>{{ n.category }}</td><td>{{ n.audience }}</td><td>{{ n.created_at[:10] }}</td><td><span class="badge {{ 'active' if n.is_published else 'draft' }}">{{ 'published' if n.is_published else 'draft' }}</span></td>
+<td class="row"><a class="btn btn-sm btn-outline" href="?edit={{ n.id }}">Edit</a><form method="post" class="inline" data-confirm="Delete this notice?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ n.id }}"><button class="btn btn-sm btn-ghost">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
